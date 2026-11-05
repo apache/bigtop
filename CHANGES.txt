@@ -1898,7 +1898,7 @@ Release Notes - Bigtop - Version 1.1.0
     * [BIGTOP-2173] - smoke-tests need to pass-through system properties
     * [BIGTOP-2175] - BIGTOP_HOME should be either asserter or replaced with setup logic
     * [BIGTOP-2176] - Package version of ignite-hadoop has illegal &quot;-&quot; character
-    * [BIGTOP-2177] - Build dependecies list has wrong component name for ignite
+    * [BIGTOP-2177] - Build dependencies list has wrong component name for ignite
     * [BIGTOP-2181] - Setting Ignite version to use &#39;.&#39; broke Zeppelin build.
     * [BIGTOP-2187] - toolchain creates user with different ids on different systems
     * [BIGTOP-2188] - bigtop/puppet:ubuntu-14.04 image does not support ppc64le 
