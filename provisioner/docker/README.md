@@ -17,6 +17,26 @@
 
 # BigTop Docker provisioner
 
+## Ubuntu 26.04
+
+`config_ubuntu-26.04.yaml` uses the APT repository built in the checkout at
+`output/apt`. For a signed repository, set `repo_apt_key_source` in the YAML to
+the armored public key's HTTPS URL or its absolute path inside the container. For
+example, a key exported to `output/apt/repo-key.asc` can be referenced as
+`/bigtop-home/output/apt/repo-key.asc`. The default is the Apache Bigtop APT key.
+
+For an unsigned local development build, run the following from this directory.
+The signature override applies to the Bigtop source for this cluster.
+
+```bash
+./docker-hadoop.sh --docker-compose-plugin -C config_ubuntu-26.04.yaml \
+  --disable-gpg-check --create 3 --smoke-tests
+```
+
+Airflow 2.11.0 requires a Python version older than Ubuntu 26.04's Python 3.14.
+When building the packages for 26.04, use `./gradlew pkgs -x airflow-pkg` in
+the Ubuntu 26.04 build image.
+
 ## Overview
 
 The Docker Compose definition and wrapper script that creates Bigtop virtual Hadoop cluster on top of Docker containers for you, by pulling from existing publishing bigtop repositories.
