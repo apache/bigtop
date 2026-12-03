@@ -210,7 +210,7 @@ install -d -m 0755 $PREFIX/$ETC_DEFAULT
 cp zookeeper.default $PREFIX/$ETC_DEFAULT/zookeeper
 
 install -d -m 0755 $PREFIX/$MAN_DIR
-gzip -c zookeeper.1 > $PREFIX/$MAN_DIR/zookeeper.1.gz
+gzip -nc zookeeper.1 > $PREFIX/$MAN_DIR/zookeeper.1.gz
 
 # Zookeeper log and tx log directory
 install -d -m 1766 $PREFIX/var/log/zookeeper
