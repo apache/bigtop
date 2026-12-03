@@ -167,7 +167,7 @@ This optional package hosts a metadata server for Hive clients across a network 
 %package hbase
 Summary: Provides integration between Apache HBase and Apache Hive
 Group: Development/Libraries
-Requires: %{name} = %{version}-%{release}, hbase
+Requires: %{name} = %{version}-%{release}, hbase%{pkg_name_suffix}
 
 %description hbase
 This optional package provides integration between Apache HBase and Apache Hive
