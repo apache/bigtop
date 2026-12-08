@@ -14,9 +14,16 @@
 # limitations under the License.
 
 export MAVEN_HOME=/usr/local/maven
-export JAVA_HOME=<%= @javahome %>
+export JAVA8_HOME=<%= @javahome %>
+export JAVA11_HOME=<%= @java11home %>
+export JAVA17_HOME=<%= @java17home %>
+export JAVA_HOME=${JAVA8_HOME}
 export ANT_HOME=/usr/local/ant
 export GRADLE_HOME=/usr/local/gradle
 export PATH=$MAVEN_HOME/bin:$ANT_HOME/bin:$GRADLE_HOME/bin:$PATH
+
+# JAVA_HOME is kept JDK 8 here because Gradle used by Bigtop does not run on JDK 17.
+# Component builds (do-component-build) switch JDK based on BIGTOP_PREFERRED_JAVA_VERSION
+# by JAVA_HOME=/usr/lib/jvm/java-${BIGTOP_PREFERRED_JAVA_VERSION}.
 
 export GRADLE_OPTS="-Dorg.gradle.daemon=true"
