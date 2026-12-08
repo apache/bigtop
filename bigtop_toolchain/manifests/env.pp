@@ -31,17 +31,50 @@ class bigtop_toolchain::env {
       } else {
         $javahome = "/usr/lib/jvm/temurin-8-jdk-$arch"
       }
+      if $::operatingsystemmajrelease =~ /^1[^1\D]$/ {
+        $java11home = "/usr/lib/jvm/temurin-11-jdk-$arch"
+      } else {
+        $java11home = "/usr/lib/jvm/java-11-openjdk-$arch"
+      }
+      $java17home = "/usr/lib/jvm/java-17-openjdk-$arch"
     }
     'Ubuntu': {
       $javahome = "/usr/lib/jvm/${java}-openjdk-$arch"
+      $java11home = "/usr/lib/jvm/java-11-openjdk-$arch"
+      $java17home = "/usr/lib/jvm/java-17-openjdk-$arch"
     }
     'Fedora','Centos','RedHat','Amazon','Rocky','openEuler': {
       $javahome = "/usr/lib/jvm/${java}"
+      $java11home = "/usr/lib/jvm/java-11"
+      $java17home = "/usr/lib/jvm/java-17"
     }
     'OpenSuSE' : {
       $javahome = "/usr/lib64/jvm/${java}-openjdk-${java_version}"
+      $java11home = "/usr/lib64/jvm/java-11-openjdk-11"
+      $java17home = "/usr/lib64/jvm/java-17-openjdk-17"
     }
   }
+
+  # RPM based distros provide version specific symlinks such as /usr/lib/jvm/java-17
+  # by alternatives. Create equivalents on DEB based distros so that build scripts
+  # can refer to JDKs by /usr/lib/jvm/java-${BIGTOP_PREFERRED_JAVA_VERSION} on any distro.
+  case $operatingsystem {
+    'Debian', 'Ubuntu': {
+      file { "/usr/lib/jvm/${java}":
+        ensure => 'link',
+        target => $javahome,
+      }
+      file { '/usr/lib/jvm/java-11':
+        ensure => 'link',
+        target => $java11home,
+      }
+      file { '/usr/lib/jvm/java-17':
+        ensure => 'link',
+        target => $java17home,
+      }
+    }
+  }
+
   file { '/etc/profile.d/bigtop.sh':
     content => template('bigtop_toolchain/jenkins.sh'),
     ensure => present,
