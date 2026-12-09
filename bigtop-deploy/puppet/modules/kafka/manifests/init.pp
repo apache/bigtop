@@ -22,15 +22,50 @@ class kafka {
   }
 
   class server(
-      $broker_id = undef,
+      $node_id = undef,
       $log_dirs = undef,
       $bind_addr = undef,
       $port = "9092",
-      $zookeeper_connection_string = "localhost:2181",
-      # Major version of Java to run Kafka, e.g. 17. Java 8 is used if undef.
+      # Kafka runs in KRaft mode. The node running on $controller_host works
+      # as both broker and controller. Other nodes work as brokers only.
+      $controller_host = "localhost",
+      $controller_port = "9093",
+      # Cluster ID used to format the storage directories.
+      # It must be the same on all nodes of the cluster.
+      $cluster_id = "AHAJTPAkRT2bDfM33IRZlA",
+      $internal_topics_replication_factor = "1",
+      # Major version of Java to run Kafka. Kafka 4.x requires Java 17 or later.
       # The JDK must be installed by listing it in bigtop::jdk_versions.
-      $java_version = undef,
+      $java_version = 17,
     ) {
+
+    $is_controller = ($controller_host == "localhost" or $controller_host == $::fqdn)
+    $process_roles = $is_controller ? {
+      true    => "broker,controller",
+      default => "broker",
+    }
+    # node.id must be unique in the cluster. Use a value derived from FQDN for brokers
+    # if not given explicitly since KRaft mode does not support automatic generation.
+    if ($node_id != undef) {
+      $node_id_real = $node_id
+    } elsif ($is_controller) {
+      $node_id_real = 1
+    } else {
+      $node_id_real = 1000 + fqdn_rand(1000000, 'kafka')
+    }
+    $advertised_host = $bind_addr ? {
+      undef   => $::fqdn,
+      default => $bind_addr,
+    }
+    $log_dirs_real = $log_dirs ? {
+      undef   => "/var/lib/kafka/data",
+      default => $log_dirs,
+    }
+    $meta_properties = "${split($log_dirs_real, ',')[0]}/meta.properties"
+    $format_opts = $is_controller ? {
+      true    => "--standalone",
+      default => "",
+    }
 
     package { 'kafka':
       ensure => latest,
@@ -59,6 +94,16 @@ class kafka {
         version => $java_version,
         require => Package['kafka'],
       }
+    }
+
+    # Storage directories must be formatted before starting Kafka in KRaft mode.
+    exec { 'kafka-storage-format':
+      command => "/bin/bash -c '. /usr/lib/bigtop-utils/bigtop-detect-javahome --java-version=${java_version} && /usr/lib/kafka/bin/kafka-storage.sh format --cluster-id ${cluster_id} --config /etc/kafka/conf/server.properties ${format_opts}'",
+      user    => 'kafka',
+      cwd     => '/tmp',
+      creates => $meta_properties,
+      require => File['/etc/kafka/conf/server.properties'],
+      before  => Service['kafka-server'],
     }
 
     service { 'kafka-server':

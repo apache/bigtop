@@ -23,23 +23,22 @@ BUILD_OPTS="-Divy.home=${HOME}/.ivy2 -Dsbt.ivy.home=${HOME}/.ivy2 -Duser.home=${
             -Dreactor.repo=file://${HOME}/.m2/repository \
             -DskipTests -DrecompileMode=all"
 
-# if BIGTOP_PREFERRED_JAVA_VERSION is set, switch java version for the build
-if [ -n "${BIGTOP_PREFERRED_JAVA_VERSION}" ]; then
-  export JAVA_HOME="/usr/lib/jvm/java-${BIGTOP_PREFERRED_JAVA_VERSION}"
-  export PATH=$JAVA_HOME/bin:$PATH
-fi
+# Kafka 4.x requires Java 17 or later for building.
+# Use Java 17 unless BIGTOP_PREFERRED_JAVA_VERSION is set.
+BIGTOP_PREFERRED_JAVA_VERSION=${BIGTOP_PREFERRED_JAVA_VERSION:-17}
+export JAVA_HOME="/usr/lib/jvm/java-${BIGTOP_PREFERRED_JAVA_VERSION}"
+export PATH=$JAVA_HOME/bin:$PATH
 
 ## this might be an issue at times
 #        http://maven.40175.n5.nabble.com/Not-finding-artifact-in-local-repo-td3727753.html
 export MAVEN_OPTS="-Xmx2g -XX:ReservedCodeCacheSize=512m"
 
-# Rewrite the zookeeper version defined in gradle/dependencies.gradle directly
-# with $ZOOKEEPER_VERSION, because we can't override it via command line option.
-sed -i -e 's/zookeeper: *"\([0-9]\{1,\}\.\)*[0-9]\{1,\}"/zookeeper: "'${ZOOKEEPER_VERSION}'"/' gradle/dependencies.gradle
-./gradlew -PscalaVersion=${SCALA_VERSION} clean releaseTarGz
+# Kafka 4.x supports only Scala 2.13, which is the default of the build.
+# Thus SCALA_VERSION of bigtop.bom (2.12) is not passed here.
+./gradlew clean releaseTarGz
 
 rm -rf build
 mkdir build
-  
+
 cp core/build/distributions/kafka_*.tgz build/
 
