@@ -172,6 +172,10 @@ do
   cat >>$wrapper <<EOF
 #!/bin/bash
 
+# BIGTOP_JAVA_MAJOR can be set in the defaults file to choose the version of Java
+BIGTOP_DEFAULTS_DIR=\${BIGTOP_DEFAULTS_DIR-/etc/default}
+[ -n "\${BIGTOP_DEFAULTS_DIR}" -a -r \${BIGTOP_DEFAULTS_DIR}/kafka ] && . \${BIGTOP_DEFAULTS_DIR}/kafka
+
 # Autodetect JAVA_HOME if not defined
 . /usr/lib/bigtop-utils/bigtop-detect-javahome
 

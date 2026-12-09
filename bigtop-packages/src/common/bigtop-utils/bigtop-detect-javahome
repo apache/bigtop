@@ -15,10 +15,37 @@
 # limitations under the License.
 
 
+# This script is sourced by wrapper scripts and init scripts in order to set JAVA_HOME.
+#
+# The major version of Java to look for can be chosen by (in order of precedence):
+#
+#   . /usr/lib/bigtop-utils/bigtop-detect-javahome --java-version=17
+#   BIGTOP_JAVA_MAJOR=17 . /usr/lib/bigtop-utils/bigtop-detect-javahome
+#   export BIGTOP_JAVA_MAJOR=17 in /etc/default/bigtop-utils
+#
+# If no version is chosen, Java 8 is preferred.
+# Note that when this script is sourced without arguments, "$@" is the arguments of the caller.
+# Thus only the exact form --java-version=<version> is looked at, and "$@" is never modified.
+
 # Override JAVA_HOME in the file below if you want to disable
 # automatic JAVA_HOME detection
+_bigtop_java_major="${BIGTOP_JAVA_MAJOR}"
 BIGTOP_DEFAULTS_DIR=${BIGTOP_DEFAULTS_DIR-/etc/default}
 [ -n "${BIGTOP_DEFAULTS_DIR}" -a -r ${BIGTOP_DEFAULTS_DIR}/bigtop-utils ] && . ${BIGTOP_DEFAULTS_DIR}/bigtop-utils
+# BIGTOP_JAVA_MAJOR given by the caller takes precedence over the one in the defaults file.
+[ -n "${_bigtop_java_major}" ] && BIGTOP_JAVA_MAJOR="${_bigtop_java_major}"
+
+for _bigtop_arg in "$@"; do
+  case "${_bigtop_arg}" in
+    --java-version=*) BIGTOP_JAVA_MAJOR="${_bigtop_arg#--java-version=}" ;;
+  esac
+done
+unset _bigtop_arg _bigtop_java_major
+
+# Accept 1.8 and 1.8.0 as well as 8.
+case "${BIGTOP_JAVA_MAJOR}" in
+  1.8|1.8.0) BIGTOP_JAVA_MAJOR=8 ;;
+esac
 
 JAVA8_HOME_CANDIDATES=(
     '/usr/java/jdk1.8'
@@ -56,9 +83,26 @@ case ${BIGTOP_JAVA_MAJOR} in
      ;;
   8) JAVA_HOME_CANDIDATES=(${JAVA8_HOME_CANDIDATES[@]} ${OPENJAVA8_HOME_CANDIDATES[@]})
      ;;
+  9|[1-9][0-9])
+     # Each candidate is expanded as a prefix by the glob below. e.g. /usr/lib/jvm/java-17
+     # matches /usr/lib/jvm/java-17 (alternatives link of RPM based distros) and
+     # /usr/lib/jvm/java-17-openjdk-amd64 (DEB based distros).
+     JAVA_HOME_CANDIDATES=(
+       "/usr/lib/jvm/java-${BIGTOP_JAVA_MAJOR}"
+       "/usr/lib/jvm/temurin-${BIGTOP_JAVA_MAJOR}-jdk"
+       "/usr/lib64/jvm/java-${BIGTOP_JAVA_MAJOR}-openjdk-${BIGTOP_JAVA_MAJOR}"
+       "/usr/lib/jvm/jdk-${BIGTOP_JAVA_MAJOR}"
+       "/usr/java/jdk-${BIGTOP_JAVA_MAJOR}"
+     )
+     ;;
+  ?*) echo "Unsupported Java version: ${BIGTOP_JAVA_MAJOR}" >&2
+     exit 1
+     ;;
+  # Java 8 is checked before the misc candidates, which also match newer JDKs
+  # (e.g. /usr/lib/jvm/java* matches /usr/lib/jvm/java-17-openjdk-amd64).
   *) JAVA_HOME_CANDIDATES=(${JAVA8_HOME_CANDIDATES[@]}
-                           ${MISCJAVA_HOME_CANDIDATES[@]}
-                           ${OPENJAVA8_HOME_CANDIDATES[@]})
+                           ${OPENJAVA8_HOME_CANDIDATES[@]}
+                           ${MISCJAVA_HOME_CANDIDATES[@]})
      ;;
 esac
 
@@ -72,4 +116,7 @@ if [ -z "${JAVA_HOME}" ]; then
         fi
       done
   done
+  if [ -z "${JAVA_HOME}" -a -n "${BIGTOP_JAVA_MAJOR}" ]; then
+    echo "Unable to find Java ${BIGTOP_JAVA_MAJOR}. Set JAVA_HOME explicitly." >&2
+  fi
 fi
