@@ -21,6 +21,7 @@ set -xe
 BUILD_TEZ_OPTS="clean install \
 -Dtar -Dhadoop.version=${HADOOP_VERSION} \
 -Phadoop28 \
+-Dallow.root.build=true \
 -DskipTests"
 
 mvn ${BUILD_TEZ_OPTS} "$@"

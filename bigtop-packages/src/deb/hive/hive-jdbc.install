@@ -1,1 +1,1 @@
-/usr/lib/hive/jdbc/hive-jdbc*.jar
+@BIGTOP_PARENT_DIR_REL@usr/lib/hive/jdbc/hive-jdbc-*.jar

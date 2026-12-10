@@ -17,67 +17,76 @@ Source: spark
 Section: misc
 Priority: extra
 Maintainer: Bigtop <dev@bigtop.apache.org>
-Build-Depends: debhelper (>= 6)
+Build-Depends: debhelper (>= 9),
+ r-base-dev,
+ r-cran-e1071,
+ r-cran-knitr,
+ r-cran-rmarkdown,
+ r-cran-survival,
+ pandoc
 Standards-Version: 3.8.0
 Homepage: http://spark.apache.org/
 
-Package: spark-core
+Package: spark@BIGTOP_PKG_SUFFIX@-core
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7), hadoop-client, hadoop-yarn
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7), hadoop@BIGTOP_PKG_SUFFIX@-client, hadoop@BIGTOP_PKG_SUFFIX@-yarn
 Description: Lightning-Fast Cluster Computing
  Spark is a MapReduce-like cluster computing framework designed to support
  low-latency iterative jobs and interactive use from an interpreter. It is
- written in Scala, a high-level language for the JVM, and exposes a clean 
- language-integrated syntax that makes it easy to write parallel jobs. 
+ written in Scala, a high-level language for the JVM, and exposes a clean
+ language-integrated syntax that makes it easy to write parallel jobs.
  Spark runs on top of the Apache Mesos cluster manager.
 
-Package: spark-master
+Package: spark@BIGTOP_PKG_SUFFIX@-master
 Architecture: all
-Depends: spark-core (= ${source:Version})
+Depends: ${misc:Depends}, lsb-base, procps, spark@BIGTOP_PKG_SUFFIX@-core (= ${source:Version})
 Description: Server for Spark master
  Server for Spark master
 
-Package: spark-worker
+Package: spark@BIGTOP_PKG_SUFFIX@-worker
 Architecture: all
-Depends: spark-core (= ${source:Version})
+Depends: ${misc:Depends}, lsb-base, procps, spark@BIGTOP_PKG_SUFFIX@-core (= ${source:Version})
 Description: Server for Spark worker
  Server for Spark worker
 
-Package: spark-python
+Package: spark@BIGTOP_PKG_SUFFIX@-python
 Architecture: all
-Depends: spark-core (= ${source:Version})
+Depends: ${misc:Depends}, python3, spark@BIGTOP_PKG_SUFFIX@-core (= ${source:Version})
 Description: Python client for Spark
  Includes PySpark, an interactive Python shell for Spark, and related libraries
 
-Package: spark-history-server
+Package: spark@BIGTOP_PKG_SUFFIX@-history-server
 Architecture: all
-Depends: spark-core (= ${source:Version})
+Depends: ${misc:Depends}, lsb-base, procps, spark@BIGTOP_PKG_SUFFIX@-core (= ${source:Version})
 Description: History server for Apache Spark
  History server for Apache Spark
 
-Package: spark-thriftserver
+Package: spark@BIGTOP_PKG_SUFFIX@-thriftserver
 Architecture: all
-Depends: spark-core (= ${source:Version})
+Depends: ${misc:Depends}, lsb-base, procps, spark@BIGTOP_PKG_SUFFIX@-core (= ${source:Version})
 Description: Thrift server for Spark SQL
  Thrift server for Spark SQL
 
-Package: spark-datanucleus
+Package: spark@BIGTOP_PKG_SUFFIX@-datanucleus
 Architecture: all
+Depends: ${misc:Depends}
 Description: DataNucleus libraries for Apache Spark
  DataNucleus libraries used by Spark SQL with Hive Support
 
-Package: spark-external
+Package: spark@BIGTOP_PKG_SUFFIX@-external
 Architecture: all
+Depends: ${misc:Depends}
 Description: External libraries for Apache Spark
  External libraries built for Apache Spark but not included in the main distribution (e.g., external streaming libraries)
 
-Package: spark-yarn-shuffle
+Package: spark@BIGTOP_PKG_SUFFIX@-yarn-shuffle
 Architecture: all
+Depends: ${misc:Depends}
 Description: Spark YARN Shuffle Service
  Spark YARN Shuffle Service
 
-Package: spark-sparkr
+Package: spark@BIGTOP_PKG_SUFFIX@-sparkr
 Architecture: all
-Depends: spark-core (= ${source:Version}), r-base
+Depends: ${misc:Depends}, spark@BIGTOP_PKG_SUFFIX@-core (= ${source:Version}), r-base
 Description: R package for Apache Spark
  SparkR is an R package that provides a light-weight frontend to use Apache Spark from R

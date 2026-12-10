@@ -14,15 +14,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-alluxio_pkg_name=alluxio
-
 set -e
 
 case "$1" in
     configure)
         # Install config alternatives
-        chown -R alluxio:alluxio /var/log/alluxio
-        update-alternatives  --install /etc/${alluxio_pkg_name}/conf ${alluxio_pkg_name}-conf /etc/${alluxio_pkg_name}/conf.dist 30
+        mkdir -p /etc/alluxio /var/lib/alluxio /var/run/alluxio /var/log/alluxio
+        chown alluxio:alluxio /var/lib/alluxio /var/run/alluxio /var/log/alluxio
+        update-alternatives --install /etc/alluxio/conf alluxio-conf @BIGTOP_PARENT_DIR@/etc/alluxio/conf.dist 30
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)

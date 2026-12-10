@@ -1,5 +1,5 @@
-/usr/bin
-/var/log/hbase
-/var/run/hbase
-/etc/default
-/var/lib/hbase
+@BIGTOP_PARENT_DIR_REL@usr/bin
+var/log/hbase
+var/run/hbase
+@BIGTOP_PARENT_DIR_REL@etc/default
+@BIGTOP_PARENT_DIR_REL@var/lib/hbase

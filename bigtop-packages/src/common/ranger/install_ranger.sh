@@ -107,6 +107,14 @@ install -d -m 0755 ${PREFIX}/var/{log,run}/ranger
 # Copy artifacts to the appropriate Linux locations.
 cp -r ${BUILD_DIR}/ranger-*-${COMPONENT}/* ${PREFIX}/${COMP_DIR}/
 
+if [[ "${COMPONENT}" = "kms" ]]; then
+  # Jersey in the parent classloader needs JAXB outside the webapp on Java 11+.
+  for jar in ${PREFIX}/${COMP_DIR}/ews/webapp/WEB-INF/lib/{jaxb-api-*,jaxb-impl-*,activation-*}.jar; do
+    test -f "$jar"
+    ln -s "../webapp/WEB-INF/lib/$(basename "$jar")" "${PREFIX}/${COMP_DIR}/ews/lib/"
+  done
+fi
+
 # Config
 if [[ "${COMPONENT}" =~ ^(admin|usersync|tagsync|kms)$ ]]; then
   install -d -m 0755 ${PREFIX}/${NP_ETC_RANGER}/${COMPONENT}
@@ -156,4 +164,12 @@ else
 
   install -d -m 0755 ${COMPONENT_LIB_DIR}
   cp -r $BUILD_DIR/ranger-*-${COMPONENT}/lib/* ${COMPONENT_LIB_DIR}
+  if [[ "${COMPONENT}" = "hbase-plugin" ]]; then
+    # Keep Jersey providers in the same isolated loader as the plugin client.
+    for jar in ${BUILD_DIR}/ranger-*-admin/ews/webapp/WEB-INF/lib/jersey-{json,server}-*.jar; do
+      test -f "$jar"
+      install -m 0644 "$jar" "${PREFIX}/${COMP_DIR}/lib/ranger-hbase-plugin-impl/"
+      install -m 0644 "$jar" "${COMPONENT_LIB_DIR}/ranger-hbase-plugin-impl/"
+    done
+  fi
 fi

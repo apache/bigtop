@@ -29,7 +29,7 @@ case "$1" in
                 adduser \
                   --system \
                   --ingroup hive \
-                  --home /var/lib/hive \
+                  --home @BIGTOP_PARENT_DIR@/var/lib/hive \
                   --gecos "Hive User" \
                   --shell /bin/false \
                   hive >/dev/null

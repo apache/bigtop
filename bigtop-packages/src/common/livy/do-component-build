@@ -22,6 +22,7 @@ LIVY_BUILD_OPTS="-Drat.skip=true \
                  -DskipTests \
                  -Dskip=true \
                  -DskipITs=true \
+                 -Ddownload.plugin.skip=true \
                  -Dscala-${SCALA_VERSION%.*}.version=${SCALA_VERSION} \
                  -Dscala.binary.version=${SCALA_VERSION%.*} \
                  -Dscala.version=${SCALA_VERSION} \

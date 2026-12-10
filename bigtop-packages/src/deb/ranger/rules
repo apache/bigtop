@@ -23,35 +23,32 @@
 # This has to be exported to make some magic below work.
 export DH_OPTIONS
 
-ranger_pkg_name=ranger
+ranger_pkg_name=ranger@BIGTOP_PKG_SUFFIX@
 
 %:
 	dh $@
 
 ranger_name=ranger
 
-man_dir=/usr/share/man
-bin_dir=/usr/bin
-doc_ranger=/usr/share/doc/${ranger_name}
-usr_lib_ranger=/usr/lib/${ranger_name}
-etc_default=/etc/default
-etc_ranger=/etc/${ranger_name}
-var_lib_ranger=/var/lib/${ranger_name}
+doc_ranger=@BIGTOP_DOC_DIR@/${ranger_name}
+usr_lib_ranger=@BIGTOP_LIB_DIR@/${ranger_name}
+etc_ranger=@BIGTOP_PARENT_DIR@/etc/${ranger_name}
+var_lib_ranger=@BIGTOP_PARENT_DIR@/var/lib/${ranger_name}
 var_run_ranger=/var/run/${ranger_name}
 var_log_ranger=/var/log/${ranger_name}
 
-usr_lib_hadoop=/usr/lib/hadoop
-usr_lib_hive=/usr/lib/hive
-usr_lib_knox=/usr/lib/knox
-usr_lib_storm=/usr/lib/storm
-usr_lib_hbase=/usr/lib/hbase
-usr_lib_kafka=/usr/lib/kafka
-usr_lib_atlas=/usr/lib/atlas
-usr_lib_solr=/usr/lib/solr
-usr_lib_sqoop=/usr/lib/sqoop
-usr_lib_kylin=/usr/lib/kylin
-usr_lib_elasticsearch=/usr/lib/elasticsearch
-usr_lib_presto=/usr/lib/presto
+usr_lib_hadoop=@BIGTOP_LIB_DIR@/hadoop
+usr_lib_hive=@BIGTOP_LIB_DIR@/hive
+usr_lib_knox=@BIGTOP_LIB_DIR@/knox
+usr_lib_storm=@BIGTOP_LIB_DIR@/storm
+usr_lib_hbase=@BIGTOP_LIB_DIR@/hbase
+usr_lib_kafka=@BIGTOP_LIB_DIR@/kafka
+usr_lib_atlas=@BIGTOP_LIB_DIR@/atlas
+usr_lib_solr=@BIGTOP_LIB_DIR@/solr
+usr_lib_sqoop=@BIGTOP_LIB_DIR@/sqoop
+usr_lib_kylin=@BIGTOP_LIB_DIR@/kylin
+usr_lib_elasticsearch=@BIGTOP_LIB_DIR@/elasticsearch
+usr_lib_presto=@BIGTOP_LIB_DIR@/presto
 
 
 define ranger_admin_install
@@ -63,18 +60,24 @@ ${var_log_ranger}
 endef
 
 define ranger_usersync_install
+${var_lib_ranger}
+${var_run_ranger}
 ${usr_lib_ranger}-usersync
 ${etc_ranger}/usersync
 ${var_log_ranger}
 endef
 
 define ranger_kms_install
+${var_lib_ranger}
+${var_run_ranger}
 ${usr_lib_ranger}-kms
 ${etc_ranger}/kms
 ${var_log_ranger}
 endef
 
 define ranger_tagsync_install
+${var_lib_ranger}
+${var_run_ranger}
 ${usr_lib_ranger}-tagsync
 ${etc_ranger}/tagsync
 ${var_log_ranger}
@@ -82,12 +85,14 @@ endef
 
 define ranger_hdfs_plugin_install
 ${usr_lib_ranger}-hdfs-plugin
-${usr_lib_hadoop}/lib
+${usr_lib_hadoop}/lib/ranger-hdfs-plugin-shim-*.jar
+${usr_lib_hadoop}/lib/ranger-hdfs-plugin-impl
 endef
 
 define ranger_yarn_plugin_install
 ${usr_lib_ranger}-yarn-plugin
-${usr_lib_hadoop}/lib
+${usr_lib_hadoop}/lib/ranger-yarn-plugin-shim-*.jar
+${usr_lib_hadoop}/lib/ranger-yarn-plugin-impl
 endef
 
 define ranger_hive_plugin_install
@@ -150,14 +155,14 @@ $(ranger_$(subst -,_,$(1))_install)
 endef
 
 define gen_install
-$(foreach item,$(call get_install_name,$(1)),echo $(item) >> debian/ranger-$(1).install;)
+printf '%s\n' $(patsubst /%,%,$(call get_install_name,$(1))) > debian/${ranger_pkg_name}-$(1).install;
 endef
 
 define gen_rule
 $(foreach item, postinst preinst prerm,\
-	cp debian/ranger.$(item).tpl debian/ranger-$(1).$(item);\
-	sed -i -e 's:@var_lib_ranger@:${var_lib_ranger}:g' -e 's:@etc_ranger@:${etc_ranger}:g' -e 's:@component_name@:$(1):g' debian/ranger-$(1).$(item);\
+	sed 's:@component_name@:$(1):g' debian/ranger.$(item).tpl > debian/${ranger_pkg_name}-$(1).$(item);\
 )
+printf '%s\n' etc/ranger/$(1) > debian/${ranger_pkg_name}-$(1).dirs;
 endef
 
 define comp_install
@@ -172,25 +177,39 @@ define comp_install
 		--doc-dir=${doc_ranger}
 endef
 
-COMPS = admin usersync kms tagsync hdfs-plugin yarn-plugin hive-plugin hbase-plugin knox-plugin storm-plugin kafka-plugin atlas-plugin sqoop-plugin solr-plugin kylin-plugin elasticsearch-plugin presto-plugin
+SERVICES = admin usersync kms tagsync
+COMPS = $(SERVICES) hdfs-plugin yarn-plugin hive-plugin hbase-plugin knox-plugin storm-plugin kafka-plugin atlas-plugin sqoop-plugin solr-plugin kylin-plugin elasticsearch-plugin presto-plugin
 
 
-.PHONY: gen_files
+.PHONY: gen_files override_dh_auto_build override_dh_auto_install override_dh_install override_dh_installdeb override_dh_strip_nondeterminism
 
 
 gen_files:
 	$(foreach item,$(COMPS), $(call gen_install,$(item)))
-	$(foreach item, admin usersync kms tagsync, $(call gen_rule,$(item)))
+	$(foreach item,$(SERVICES),$(call gen_rule,$(item)))
 
 override_dh_auto_build:
 	bash -x debian/do-component-build -Dmaven.repo.local=${HOME}/.m2/repository
 
 override_dh_auto_install: gen_files
-	for comp in $(COMPS); do \
+	set -e; for comp in $(COMPS); do \
 		$(call comp_install,$$comp); \
 	done
 
 override_dh_install:
 	dh_install
+
+override_dh_installdeb:
+	# debhelper only discovers conffiles automatically below the global /etc.
+	set -e; if [ -n "@BIGTOP_PARENT_DIR@" ]; then \
+	  for comp in $(SERVICES); do \
+	    find debian/${ranger_pkg_name}-$$comp${etc_ranger}/$$comp/conf.dist \
+	      -type f -printf '${etc_ranger}/'$$comp'/conf.dist/%P\n' \
+	      > debian/${ranger_pkg_name}-$$comp.conffiles; \
+	    LC_ALL=C sort -o debian/${ranger_pkg_name}-$$comp.conffiles \
+	      debian/${ranger_pkg_name}-$$comp.conffiles; \
+	  done; \
+	fi
+	dh_installdeb
 
 override_dh_strip_nondeterminism:

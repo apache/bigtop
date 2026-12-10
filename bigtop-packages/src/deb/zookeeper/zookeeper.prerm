@@ -19,16 +19,14 @@
 #
 # see: dh_installdeb(1)
 
-zookeeper_pkg_name=zookeeper
-
 set -e
 
 case "$1" in
-    remove|upgrade|deconfigure)
-      update-alternatives --remove ${zookeeper_pkg_name}-conf /etc/${zookeeper_pkg_name}/conf.dist || :
+    remove)
+      update-alternatives --remove zookeeper-conf @BIGTOP_PARENT_DIR@/etc/zookeeper/conf.dist || :
     ;;
 
-    failed-upgrade)
+    upgrade|deconfigure|failed-upgrade)
     ;;
 
     *)

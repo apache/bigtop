@@ -361,7 +361,7 @@ export HADOOP_LIBEXEC_DIR=$HADOOP_DIR/libexec
 if [ "\${LD_LIBRARY_PATH}" = "" ]; then
   export JAVA_NATIVE_LIBS="libjvm.so"
   . /usr/lib/bigtop-utils/bigtop-detect-javalibs
-  export LD_LIBRARY_PATH=\${JAVA_NATIVE_PATH}:/usr/lib
+  export LD_LIBRARY_PATH=\${JAVA_NATIVE_PATH}:$SYSTEM_LIB_DIR
 fi
 
 # Pulls all jars from hadoop client package
@@ -464,6 +464,7 @@ for x in $PREFIX/$YARN_DIR/timelineservice/hadoop-yarn-server-timelineservice-hb
 done
 
 # FIXME: Provide a convenience link for configuration (HADOOP-7939)
+ln -s $NP_ETC_HADOOP/conf $PREFIX/$HADOOP_DIR/conf
 install -d -m 0755 $PREFIX/$HADOOP_DIR/etc
 ln -s $NP_ETC_HADOOP/conf $PREFIX/$HADOOP_DIR/etc/hadoop
 install -d -m 0755 $PREFIX/$YARN_DIR/etc

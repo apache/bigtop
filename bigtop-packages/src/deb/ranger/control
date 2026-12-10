@@ -17,13 +17,13 @@ Source: ranger
 Section: misc
 Priority: optional
 Maintainer: Bigtop <dev@bigtop.apache.org>
-Build-Depends: debhelper (>= 7.0.50~)
+Build-Depends: debhelper (>= 12)
 Standards-Version: 3.9.4
 Homepage: http://ranger.apache.org/
 
-Package: ranger
+Package: ranger@BIGTOP_PKG_SUFFIX@
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7), psmisc
 Description: Apache Ranger is a framework to enable,
  monitor and manage comprehensive data security across the Hadoop platform.
  The vision with Ranger is to provide comprehensive security across the Apache Hadoop ecosystem.
@@ -31,90 +31,91 @@ Description: Apache Ranger is a framework to enable,
  Enterprises can potentially run multiple workloads, in a multi tenant environment.
  Data security within Hadoop needs to evolve to support multiple use cases for data access,
  while also providing a framework for central administration of security policies and monitoring of user access.
+ This package also supplies the shared classloader for the Hadoop plugins.
 
 
-Package: ranger-admin
+Package: ranger@BIGTOP_PKG_SUFFIX@-admin
 Architecture: all
-Depends: adduser, postgresql (>= 8.1), libpostgresql-jdbc-java, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, postgresql (>= 8.1), libpostgresql-jdbc-java, bigtop-utils (>= 0.7), psmisc
 Description: Ranger-admin is admin component associated with the Ranger framework
 
-Package: ranger-usersync
+Package: ranger@BIGTOP_PKG_SUFFIX@-usersync
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7), psmisc
 Description: Ranger-usersync is user/group synchronization component associated with the Ranger framework
 
-Package: ranger-kms
+Package: ranger@BIGTOP_PKG_SUFFIX@-kms
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7), psmisc
 Description: Ranger-kms is key management server component associated with the Ranger framework
 
 
-Package: ranger-tagsync
+Package: ranger@BIGTOP_PKG_SUFFIX@-tagsync
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7), psmisc
 Description: Ranger-tagsync is tag synchronizer component associated with the Ranger framework
 
-Package: ranger-hdfs-plugin
+Package: ranger@BIGTOP_PKG_SUFFIX@-hdfs-plugin
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7), ranger@BIGTOP_PKG_SUFFIX@ (= ${source:Version})
 Description: Ranger HDFS plugin component runs within namenode to provide enterprise security using ranger framework
 
-Package: ranger-yarn-plugin
+Package: ranger@BIGTOP_PKG_SUFFIX@-yarn-plugin
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7), ranger@BIGTOP_PKG_SUFFIX@ (= ${source:Version})
 Description: Ranger YARN plugin component runs within resourcemanager to provide enterprise security using ranger framework
 
-Package: ranger-hive-plugin
+Package: ranger@BIGTOP_PKG_SUFFIX@-hive-plugin
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7)
 Description: Ranger Hive plugin component runs within hiveserver2 to provide enterprise security using ranger framework
 
-Package: ranger-hbase-plugin
+Package: ranger@BIGTOP_PKG_SUFFIX@-hbase-plugin
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7)
 Description: Ranger HBASE plugin component runs within master and region servers as co-processor to provide enterprise security using ranger framework
 
-Package: ranger-knox-plugin
+Package: ranger@BIGTOP_PKG_SUFFIX@-knox-plugin
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7)
 Description: Ranger KNOX plugin component runs within knox proxy server to provide enterprise security using ranger framework
 
-Package: ranger-storm-plugin
+Package: ranger@BIGTOP_PKG_SUFFIX@-storm-plugin
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7)
 Description: Ranger STORM plugin component runs within storm to provide enterprise security using ranger framework
 
-Package: ranger-kafka-plugin
+Package: ranger@BIGTOP_PKG_SUFFIX@-kafka-plugin
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7)
 Description: Ranger KAFKA plugin component runs within kafka to provide enterprise security using ranger framework
 
-Package: ranger-atlas-plugin
+Package: ranger@BIGTOP_PKG_SUFFIX@-atlas-plugin
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7)
 Description: Ranger ATLAS plugin component runs within atlas to provide enterprise security using ranger framework
 
-Package: ranger-solr-plugin
+Package: ranger@BIGTOP_PKG_SUFFIX@-solr-plugin
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7)
 Description: Ranger SOLR plugin component runs within solr to provide enterprise security using ranger framework
 
-Package: ranger-sqoop-plugin
+Package: ranger@BIGTOP_PKG_SUFFIX@-sqoop-plugin
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7)
 Description: Ranger SQOOP plugin component runs within sqoop to provide enterprise security using ranger framework
 
-Package: ranger-kylin-plugin
+Package: ranger@BIGTOP_PKG_SUFFIX@-kylin-plugin
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7)
 Description: Ranger KYLIN plugin component runs within kylin to provide enterprise security using ranger framework
 
-Package: ranger-elasticsearch-plugin
+Package: ranger@BIGTOP_PKG_SUFFIX@-elasticsearch-plugin
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7)
 Description: Ranger ELASTICSEARCH plugin component runs within elasticsearch to provide enterprise security using ranger framework
 
-Package: ranger-presto-plugin
+Package: ranger@BIGTOP_PKG_SUFFIX@-presto-plugin
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.7)
 Description: Ranger PRESTO plugin component runs within presto to provide enterprise security using ranger framework

@@ -34,11 +34,11 @@ set -e
 
 
 case "$1" in
-    remove|upgrade|deconfigure)
-      update-alternatives --remove ranger-@component_name@-conf @etc_ranger@/@component_name@/conf.dist || :
+    remove)
+      update-alternatives --remove ranger-@component_name@-conf @BIGTOP_PARENT_DIR@/etc/ranger/@component_name@/conf.dist || :
     ;;
 
-    failed-upgrade)
+    upgrade|deconfigure|failed-upgrade)
     ;;
 
     *)

@@ -32,15 +32,34 @@ override_dh_auto_build:
 
 override_dh_auto_install:
 	bash -x debian/install_alluxio.sh \
-    --build-dir=build \
-    --bin-dir=/usr/bin \
-    --data-dir=/usr/share \
-    --libexec-dir=/usr/lib/alluxio/libexec \
-    --prefix=debian/tmp
-	mkdir -p debian/alluxio/etc/init.d/
-	bash debian/init.d.tmpl debian/alluxio-master.svc deb debian/alluxio/etc/init.d/alluxio-master
-	bash debian/init.d.tmpl debian/alluxio-worker.svc deb debian/alluxio/etc/init.d/alluxio-worker
-	bash debian/init.d.tmpl debian/alluxio-job-master.svc deb debian/alluxio/etc/init.d/alluxio-job-master
-	bash debian/init.d.tmpl debian/alluxio-job-worker.svc deb debian/alluxio/etc/init.d/alluxio-job-worker
+	  --build-dir=build \
+	  --lib-dir=@BIGTOP_LIB_DIR@/alluxio \
+	  --bin-dir=@BIGTOP_BIN_DIR@ \
+	  --data-dir=@BIGTOP_PARENT_DIR@/usr/share \
+	  --libexec-dir=@BIGTOP_LIB_DIR@/alluxio/libexec \
+	  --conf-dist-dir=@BIGTOP_PARENT_DIR@/etc/alluxio/conf.dist \
+	  --prefix=debian/tmp
+	set -e; for service in master worker job-master job-worker; do \
+	  init_file=debian/alluxio@BIGTOP_PKG_SUFFIX@.alluxio-$$service.init; \
+	  bash debian/init.d.tmpl debian/alluxio-$$service.svc deb $$init_file; \
+	  sed -i \
+	    -e 's|/usr/lib/alluxio|@BIGTOP_LIB_DIR@/alluxio|g' \
+	    -e 's|/etc/default|@BIGTOP_ETC_DEFAULT@|g' $$init_file; \
+	done
+
+override_dh_installinit:
+	set -e; for service in master worker job-master job-worker; do \
+	  dh_installinit -palluxio@BIGTOP_PKG_SUFFIX@ --name=alluxio-$$service --no-start; \
+	done
+
+override_dh_installdeb:
+	# debhelper only discovers conffiles automatically below the global /etc.
+	set -e; if [ -n "@BIGTOP_PARENT_DIR@" ]; then \
+	  find debian/alluxio@BIGTOP_PKG_SUFFIX@@BIGTOP_PARENT_DIR@/etc -type f \
+	    -printf '@BIGTOP_PARENT_DIR@/etc/%P\n' > debian/alluxio@BIGTOP_PKG_SUFFIX@.conffiles; \
+	  LC_ALL=C sort -o debian/alluxio@BIGTOP_PKG_SUFFIX@.conffiles \
+	    debian/alluxio@BIGTOP_PKG_SUFFIX@.conffiles; \
+	fi
+	dh_installdeb
 
 override_dh_strip_nondeterminism:

@@ -1,1 +1,1 @@
-/etc/hadoop/conf.pseudo
+@BIGTOP_PARENT_DIR@/etc/hadoop/conf.pseudo

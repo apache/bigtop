@@ -17,13 +17,13 @@ Source: alluxio
 Section: misc
 Priority: extra
 Maintainer: Bigtop <dev@bigtop.apache.org>
-Build-Depends: debhelper (>= 7.0.50~)
+Build-Depends: debhelper (>= 9)
 Standards-Version: 3.9.4
 Homepage: http://www.alluxio.org
 
-Package:  alluxio
+Package: alluxio@BIGTOP_PKG_SUFFIX@
 Architecture: all
-Depends: bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, bigtop-utils (>= 0.7), adduser, lsb-base, procps
 Description: Reliable file sharing at memory speed across cluster frameworks
  Alluxio is a fault tolerant distributed file system
  enabling reliable file sharing at memory-speed

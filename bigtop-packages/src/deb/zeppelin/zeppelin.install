@@ -1,6 +1,6 @@
-/etc/zeppelin
-/usr/lib/zeppelin
-/var/lib/zeppelin
-/var/run/zeppelin
-/var/run/zeppelin/webapps
-/usr/share/doc/zeppelin
+@BIGTOP_PARENT_DIR_REL@etc/zeppelin/conf.dist
+@BIGTOP_PARENT_DIR_REL@usr/lib/zeppelin
+@BIGTOP_PARENT_DIR_REL@var/lib/zeppelin
+@BIGTOP_PARENT_DIR_REL@usr/share/doc/zeppelin
+var/run/zeppelin
+var/log/zeppelin

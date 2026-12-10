@@ -36,7 +36,8 @@ set -e
 
 case "$1" in
     configure)
-        update-alternatives --install /etc/hadoop/conf hadoop-conf /etc/hadoop/conf.pseudo 30
+        mkdir -p /etc/hadoop
+        update-alternatives --install /etc/hadoop/conf hadoop-conf @BIGTOP_PARENT_DIR@/etc/hadoop/conf.pseudo 30
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)

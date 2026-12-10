@@ -17,6 +17,10 @@
  */
 import groovy.json.JsonOutput
 import java.net.URI
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.StandardCharsets
+import java.nio.file.Files
 
 buildscript {
   repositories {
@@ -34,6 +38,12 @@ final String DEPS_BUILD = "buildwithdeps"
 final boolean buildDependencies = false || System.getProperty(DEPS_BUILD) == 'true'
 final String BOM = System.getProperty('bomfile') ?: "$rootDir/bigtop.bom"
 def final config  = new ConfigSlurper().parse(new URL("file:$BOM"))
+
+ext.getEffectiveBaseVersion = {
+  project.hasProperty('bigtopBaseVersion') ?
+      project.property('bigtopBaseVersion').toString().trim() : config.bigtop.base_version.toString()
+}
+def final effectiveBaseVersion = getEffectiveBaseVersion()
 
 config.bigtop.builddir = projectDir.absolutePath + "/build"
 config.bigtop.outputdir = projectDir.absolutePath + "/output"
@@ -105,6 +115,12 @@ def getPkgNameSuffix(component, type) {
     def originalSuffix = type.equalsIgnoreCase("deb") ?
             component.deb_pkg_suffix ?: "" :
             component.rpm_pkg_suffix ?: "%{nil}"
+    if (project.hasProperty('bigtopBaseVersion') &&
+        (type.equalsIgnoreCase("deb") ? component.deb_pkg_suffix : component.rpm_pkg_suffix)) {
+        def effectiveBaseVersion = getEffectiveBaseVersion()
+        originalSuffix = type.equalsIgnoreCase("deb") ?
+            "-" + effectiveBaseVersion.replace('.', '-') : "_" + effectiveBaseVersion.replace('.', '_')
+    }
     def defaultSuffix = type.equalsIgnoreCase("deb") ?  "" : "%{nil}"
     def pkgNameSuffix = project.hasProperty("pkgSuffix")? originalSuffix : defaultSuffix
     def gradlePkgNameSuffix = pkgNameSuffix == defaultSuffix ? "" : pkgNameSuffix
@@ -119,6 +135,83 @@ def getParentDir(bigtopBaseVersion, type) {
         parentDir = "${parentDir}/${bigtopBaseVersion}"
     }
     return parentDir
+}
+
+/** Render only component DEB packaging, before adding shared scripts and templates. */
+def renderDebianPackaging(File debianDir, String pkgSuffix, String parentDir, String baseVersion) {
+    def replacements = [
+        '@BIGTOP_PKG_SUFFIX@': pkgSuffix,
+        '@BIGTOP_PARENT_DIR@': parentDir,
+        '@BIGTOP_PARENT_DIR_REL@': parentDir ? parentDir.replaceFirst('^/+', '') + '/' : '',
+        '@BIGTOP_BASE_VERSION@': baseVersion,
+        '@BIGTOP_BIN_DIR@': "${parentDir}/usr/bin",
+        '@BIGTOP_MAN_DIR@': "${parentDir}/usr/share/man",
+        '@BIGTOP_DOC_DIR@': "${parentDir}/usr/share/doc",
+        '@BIGTOP_LIB_DIR@': "${parentDir}/usr/lib",
+        '@BIGTOP_INCLUDE_DIR@': "${parentDir}/usr/include",
+        '@BIGTOP_ETC_DEFAULT@': "${parentDir}/etc/default"
+    ]
+    def packageExtensions = ['install', 'dirs', 'preinst', 'postinst', 'prerm', 'postrm',
+        'manpages', 'links', 'lintian-overrides', 'triggers', 'shlibs', 'symbols', 'conffiles',
+        'docs', 'examples', 'config', 'templates', 'maintscript', 'include', 'init']
+    def packageFiles = [:]
+    // Package stanzas are the sole authority for implicit debhelper filename changes.
+    (new File(debianDir, 'control').getText('UTF-8') =~ /(?m)^Package:[ \t]*(\S+)[ \t]*$/).each { match ->
+        def rawPkg = match[1]
+        if (pkgSuffix && rawPkg.contains('@BIGTOP_PKG_SUFFIX@')) {
+            def unversionedPkg = rawPkg.replace('@BIGTOP_PKG_SUFFIX@', '')
+            def renderedPkg = rawPkg.replace('@BIGTOP_PKG_SUFFIX@', pkgSuffix)
+            packageExtensions.each { extension ->
+                packageFiles["${unversionedPkg}.${extension}".toString()] = "${renderedPkg}.${extension}".toString()
+            }
+        }
+    }
+    def packagingFiles = []
+    def unexpanded = []
+    debianDir.eachFileRecurse { file ->
+        if (file.isFile()) packagingFiles << file
+    }
+    packagingFiles.sort { it.path }.each { originalFile ->
+        def file = originalFile
+        if (!file.name.endsWith('.tpl')) {
+            def renderedName = file.name.replace('@BIGTOP_PKG_SUFFIX@', pkgSuffix)
+            if (file.parentFile == debianDir && packageFiles.containsKey(renderedName)) {
+                renderedName = packageFiles[renderedName]
+            }
+            if (renderedName != file.name) {
+                def destination = new File(file.parentFile, renderedName)
+                if (destination.exists()) {
+                    throw new GradleException("DEB packaging filename collision: ${file} -> ${destination}")
+                }
+                Files.move(file.toPath(), destination.toPath())
+                file = destination
+            }
+        }
+        def bytes = Files.readAllBytes(file.toPath())
+        if (bytes.contains((byte) 0)) return
+        String original
+        try {
+            original = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
+        } catch (CharacterCodingException ignored) {
+            return
+        }
+        def rendered = original.replaceAll(/(?m)^#@BIGTOP_IF_(NO_)?SUFFIX@([^\r\n]*(?:\r?\n|$))/) {
+            match, noSuffix, line -> (noSuffix ? !pkgSuffix : !!pkgSuffix) ? line : ''
+        }
+        replacements.each { token, value -> rendered = rendered.replace(token, value.toString()) }
+        def residue = ((rendered =~ /@BIGTOP_[A-Z0-9_]+@/).findAll() +
+            (file.name =~ /@BIGTOP_[A-Z0-9_]+@/).findAll()).unique()
+        if (residue) {
+            unexpanded << "${file}: ${residue.join(', ')}"
+        }
+        if (rendered != original) {
+            // Truncate the existing inode, retaining POSIX permissions (including executable bits).
+            Files.write(file.toPath(), rendered.getBytes(StandardCharsets.UTF_8))
+        }
+    }
+    if (unexpanded) {
+        throw new GradleException("Unexpanded DEB packaging token(s):\n${unexpanded.join('\n')}")
+    }
 }
 
 
@@ -382,34 +475,36 @@ def genTasks = { target, packaging ->
     def final BASE_VERSION = config.bigtop.components[target].version.base
     def final SRCDEB = "${PKG_NAME}_$PKG_VERSION-${BIGTOP_BUILD_STAMP}.dsc"
     def final HADOOP_VERSION = config.bigtop.components["hadoop"].version.pkg
-    def final FULL_PARENT_DIR = getParentDir(config.bigtop.base_version, "deb")
+    def final FULL_PARENT_DIR = getParentDir(effectiveBaseVersion, "deb")
     def final DEB_PKG_NAME_SUFFIX =  getPkgNameSuffix(config.bigtop.components[target], "deb").pkgNameSuffix
-    def final BIGTOP_BASE_VERSION = "${config.bigtop.base_version}"
+    def final BIGTOP_BASE_VERSION = effectiveBaseVersion
     
     exec {
       workingDir PKG_OUTPUT_DIR
-      commandLine "dpkg-source -x $SRCDEB".split(' ')
+      commandLine 'dpkg-source', '-x', SRCDEB
     }
-// Order of debuild parameters is important; hence specifying explicitely rather
-// than in an array of args
-    def command = """debuild \
---preserve-envvar PATH \
---preserve-envvar MAVEN3_HOME \
---preserve-envvar MAVEN_OPTS \
---preserve-envvar JAVA_HOME \
---preserve-envvar BIGTOP_JDK \
---set-envvar=HADOOP_VERSION=$HADOOP_VERSION \
---set-envvar=${toOldStyleName(target)}_BASE_VERSION=$BASE_VERSION \
---set-envvar=${toOldStyleName(target)}_VERSION=$PKG_VERSION \
---set-envvar=${toOldStyleName(target)}_RELEASE=$BIGTOP_BUILD_STAMP \
---set-envvar=PARENT_DIR=$FULL_PARENT_DIR \
---set-envvar=PKG_NAME_SUFFIX=$DEB_PKG_NAME_SUFFIX \
---set-envvar=bigtop_base_version=${BIGTOP_BASE_VERSION} \
--uc -us -b
-"""
+    // Keep environment options before dpkg-buildpackage options, with values as single arguments.
+    def command = ['debuild']
+    ['PATH', 'MAVEN3_HOME', 'MAVEN_OPTS', 'JAVA_HOME', 'JAVA_TOOL_OPTIONS', 'BIGTOP_JDK',
+        'GRADLE_OPTS', 'GRADLE_USER_HOME',
+        'http_proxy', 'https_proxy', 'HTTP_PROXY', 'HTTPS_PROXY', 'no_proxy', 'NO_PROXY',
+        'npm_config_registry', 'npm_config_cache', 'YARN_CACHE_FOLDER',
+        'PIP_INDEX_URL', 'PIP_DEFAULT_TIMEOUT', 'IVY_MIRROR_PROP', 'R_CRAN_WEB'].each {
+        command << "--preserve-envvar=$it"
+    }
+    command.addAll([
+        "--set-envvar=HADOOP_VERSION=$HADOOP_VERSION",
+        "--set-envvar=${toOldStyleName(target)}_BASE_VERSION=$BASE_VERSION",
+        "--set-envvar=${toOldStyleName(target)}_VERSION=$PKG_VERSION",
+        "--set-envvar=${toOldStyleName(target)}_RELEASE=$BIGTOP_BUILD_STAMP",
+        "--set-envvar=PARENT_DIR=$FULL_PARENT_DIR",
+        "--set-envvar=PKG_NAME_SUFFIX=$DEB_PKG_NAME_SUFFIX",
+        "--set-envvar=bigtop_base_version=$BIGTOP_BASE_VERSION",
+        '-uc', '-us', '-b'
+    ])
     exec {
       workingDir "$PKG_OUTPUT_DIR/$PKG_NAME-$PKG_VERSION"
-      commandLine command.split(' ')
+      commandLine command
     }
     exec {
       workingDir "$PKG_OUTPUT_DIR"
@@ -435,7 +530,7 @@ def genTasks = { target, packaging ->
       return
     }
 
-    def final BIGTOP_BASE_VERSION = "${config.bigtop.base_version}"
+    def final BIGTOP_BASE_VERSION = effectiveBaseVersion
      def final BIGTOP_BUILD_STAMP = System.getenv('BIGTOP_BUILD_STAMP') ?:
              config.bigtop.components[target].version.release
     def final TARBALL_SRC = config.bigtop.components[target].tarball.source
@@ -451,7 +546,7 @@ def genTasks = { target, packaging ->
     def final DEB_PKG_DIR = "$PKG_BUILD_DIR/deb/$PKG_NAME-${PKG_VERSION}-${BIGTOP_BUILD_STAMP}"
     def final ENABLE_MAVEN_PARALLEL_BUILD = config.bigtop.components[target].maven_parallel_build
     def final MAVEN_BUILD_THREADS = project.hasProperty('buildThreads') ? project.property('buildThreads') : null
-    def final FULL_PARENT_DIR = getParentDir(config.bigtop.base_version, "deb")
+    def final FULL_PARENT_DIR = getParentDir(effectiveBaseVersion, "deb")
     def final DEB_PKG_NAME_SUFFIX =  getPkgNameSuffix(config.bigtop.components[target], "deb").pkgNameSuffix
 
     mkdir (DEB_BLD_DIR)
@@ -470,6 +565,8 @@ def genTasks = { target, packaging ->
       }
       into "$DEB_BLD_DIR/debian"
     }
+    renderDebianPackaging(file("$DEB_BLD_DIR/debian"), DEB_PKG_NAME_SUFFIX.toString(),
+        FULL_PARENT_DIR.toString(), BIGTOP_BASE_VERSION)
     copy {
       from "${BASE_DIR}/bigtop-packages/src/templates/init.d.tmpl"
       into "$DEB_BLD_DIR/debian"
@@ -539,7 +636,7 @@ def genTasks = { target, packaging ->
       environment 'PARENT_DIR', FULL_PARENT_DIR
       environment 'PKG_NAME_SUFFIX', DEB_PKG_NAME_SUFFIX
       environment 'bigtop_base_version', BIGTOP_BASE_VERSION
-      commandLine "dpkg-buildpackage -uc -us -sa -S".split(' ')
+      commandLine 'dpkg-buildpackage', '-uc', '-us', '-sa', '-S'
     }
     mkdir(PKG_OUTPUT_DIR)
     copy {
@@ -558,7 +655,7 @@ def genTasks = { target, packaging ->
       println "\tNothing to do. Exiting..."
       return
     }
-    def final BIGTOP_BASE_VERSION = "${config.bigtop.base_version}"
+    def final BIGTOP_BASE_VERSION = effectiveBaseVersion
 
 
     def suffixes = getPkgNameSuffix(config.bigtop.components[target], "rpm")
@@ -633,7 +730,7 @@ def genTasks = { target, packaging ->
       println "\tNothing to do. Exiting..."
       return
     }
-    def final BIGTOP_BASE_VERSION = "${config.bigtop.base_version}"
+    def final BIGTOP_BASE_VERSION = effectiveBaseVersion
 
 
     def suffixes = getPkgNameSuffix(config.bigtop.components[target], "rpm")
@@ -748,6 +845,8 @@ def genTasks = { target, packaging ->
         '-bs', '--nodeps', "--buildroot=${PKG_BUILD_DIR}/rpm/INSTALL",
         specFileName,
         '--define', "pkg_name_suffix ${RPM_PKG_NAME_SUFFIX}",
+        '--define', "parent_dir ${getParentDir(effectiveBaseVersion, 'rpm')}",
+        '--define', "bigtop_base_version ${BIGTOP_BASE_VERSION}",
     ]
     exec {
       workingDir BASE_DIR
@@ -974,6 +1073,20 @@ project.afterEvaluate {
   }
 }
 
+task "checkDebianPackaging" (
+    description: "Check DEB packaging in default and versioned modes without building components",
+    group: "verification") doLast {
+  def binding = new Binding([
+      packagingProject: project,
+      renderPackaging: { directory, suffix, parent, version ->
+        renderDebianPackaging(directory, suffix, parent, version)
+      }
+  ])
+  def verifier = new GroovyShell(getClass().classLoader, binding)
+  verifier.evaluate(file("$BASE_DIR/bigtop-tests/packaging/verify-debian.groovy"))
+  verifier.evaluate(file("$BASE_DIR/bigtop-tests/packaging/verify-ranger-ownership.groovy"))
+}
+
 task "apt" (
     description: "Creating APT repository",
     group: PACKAGES_GROUP) doLast {
@@ -988,7 +1101,7 @@ task "apt" (
   }.each  { changeFile ->
     exec {
       workingDir BUILD_DIR
-      commandLine "reprepro -Vb $OUTPUT_DIR/apt include bigtop $changeFile".split(' ')
+      commandLine 'reprepro', '-Vb', "$OUTPUT_DIR/apt", 'include', 'bigtop', changeFile.absolutePath
     }
   }
 }

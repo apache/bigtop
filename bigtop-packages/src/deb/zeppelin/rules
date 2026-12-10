@@ -28,17 +28,40 @@ export DH_OPTIONS
 override_dh_auto_build:
 	bash debian/do-component-build
 
-svcs=zeppelin
+debian/zeppelin@BIGTOP_PKG_SUFFIX@.zeppelin.init: debian/init.d.tmpl debian/zeppelin.svc
+	bash $< debian/zeppelin.svc deb $@
+	sed -E -i \
+	  -e 's#(^|[^[:alnum:]_/.+-])/usr/lib/zeppelin#\1@BIGTOP_LIB_DIR@/zeppelin#g' \
+	  -e 's#(^|[^[:alnum:]_/.+-])/var/lib/zeppelin#\1@BIGTOP_PARENT_DIR@/var/lib/zeppelin#g' \
+	  -e 's#(^|[^[:alnum:]_/.+-])/etc/default#\1@BIGTOP_ETC_DEFAULT@#g' $@
 
-$(svcs): debian/init.d.tmpl
-	bash $< debian/$@.svc deb debian/$@.init
-	touch $@
-
-override_dh_auto_install: $(svcs)
+override_dh_auto_install: debian/zeppelin@BIGTOP_PKG_SUFFIX@.zeppelin.init
 	bash -x debian/install_zeppelin.sh \
-	--build-dir=`pwd` \
-	--doc-dir=/usr/share/doc/zeppelin \
-	--source-dir=debian \
-	--prefix=debian/tmp
+	  --build-dir=$(CURDIR) \
+	  --doc-dir=@BIGTOP_DOC_DIR@/zeppelin \
+	  --lib-dir=@BIGTOP_LIB_DIR@/zeppelin \
+	  --var-dir=@BIGTOP_PARENT_DIR@/var/lib/zeppelin \
+	  --man-dir=@BIGTOP_MAN_DIR@ \
+	  --conf-dist-dir=@BIGTOP_PARENT_DIR@/etc/zeppelin/conf.dist \
+	  --source-dir=debian \
+	  --prefix=debian/tmp
+	# Common configuration is copied after rendering; relocate its staged paths.
+	sed -E -i \
+	  -e 's#(^|[^[:alnum:]_/.+-])/usr/lib/(spark|hbase)#\1@BIGTOP_LIB_DIR@/\2#g' \
+	  -e 's#(^|[^[:alnum:]_/.+-])/var/lib/zeppelin#\1@BIGTOP_PARENT_DIR@/var/lib/zeppelin#g' \
+	  debian/tmp@BIGTOP_PARENT_DIR@/etc/zeppelin/conf.dist/zeppelin-env.sh
+
+override_dh_installinit:
+	dh_installinit -pzeppelin@BIGTOP_PKG_SUFFIX@ --name=zeppelin
+
+override_dh_installdeb:
+	# debhelper only discovers conffiles automatically below the global /etc.
+	set -e; if [ -n "@BIGTOP_PARENT_DIR@" ]; then \
+	  find debian/zeppelin@BIGTOP_PKG_SUFFIX@@BIGTOP_PARENT_DIR@/etc -type f \
+	    -printf '@BIGTOP_PARENT_DIR@/etc/%P\n' > debian/zeppelin@BIGTOP_PKG_SUFFIX@.conffiles; \
+	  LC_ALL=C sort -o debian/zeppelin@BIGTOP_PKG_SUFFIX@.conffiles \
+	    debian/zeppelin@BIGTOP_PKG_SUFFIX@.conffiles; \
+	fi
+	dh_installdeb
 
 override_dh_strip_nondeterminism:

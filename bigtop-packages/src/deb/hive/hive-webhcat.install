@@ -1,4 +1,4 @@
-/etc/hive-webhcat
-/usr/lib/hive-hcatalog/etc/webhcat
-/usr/lib/hive-hcatalog/share/webhcat
-/usr/lib/hive-hcatalog/sbin/webhcat*
+@BIGTOP_PARENT_DIR_REL@etc/hive-webhcat/conf.dist
+@BIGTOP_PARENT_DIR_REL@usr/lib/hive-hcatalog/etc/webhcat
+@BIGTOP_PARENT_DIR_REL@usr/lib/hive-hcatalog/share/webhcat
+@BIGTOP_PARENT_DIR_REL@usr/lib/hive-hcatalog/sbin/webhcat*

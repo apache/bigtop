@@ -1,6 +1,6 @@
-/etc/hadoop/conf.empty/
-/usr/lib/hadoop/libexec
-/usr/lib/hadoop-yarn
-/usr/bin
-/var/lib/hadoop-yarn/cache
+@BIGTOP_PARENT_DIR@/etc/hadoop/conf.empty
+@BIGTOP_LIB_DIR@/hadoop/libexec
+@BIGTOP_LIB_DIR@/hadoop-yarn
+@BIGTOP_BIN_DIR@
+@BIGTOP_PARENT_DIR@/var/lib/hadoop-yarn/cache
 /var/log/hadoop-yarn

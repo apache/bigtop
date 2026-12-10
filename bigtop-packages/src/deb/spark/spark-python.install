@@ -1,4 +1,3 @@
-/usr/bin/pyspark
-/usr/lib/spark/bin/pyspark
-/usr/lib/spark/python
-
+@BIGTOP_PARENT_DIR_REL@usr/bin/pyspark
+@BIGTOP_PARENT_DIR_REL@usr/lib/spark/bin/pyspark
+@BIGTOP_PARENT_DIR_REL@usr/lib/spark/python

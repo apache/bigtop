@@ -39,12 +39,11 @@ case "$1" in
                   --system \
                   --ingroup alluxio \
                   --home /var/lib/alluxio \
+                  --no-create-home \
                   --gecos "alluxio User" \
-                  --shell /bin/false \
+                  --shell /usr/sbin/nologin \
                   alluxio >/dev/null
         fi
-        install -d -m 0755 -o alluxio -g alluxio /var/log/alluxio
-        install -d -m 0755 -o alluxio -g alluxio /var/lib/alluxio
     ;;
 
     abort-upgrade)

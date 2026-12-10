@@ -38,9 +38,10 @@ case "$1" in
                 adduser \
                   --system \
                   --ingroup hbase \
-                  --home /var/run/hbase \
+                  --home /var/lib/hbase \
+                  --no-create-home \
                   --gecos "HBase User" \
-                  --shell /bin/bash \
+                  --shell /usr/sbin/nologin \
                   hbase >/dev/null
         fi
     ;;

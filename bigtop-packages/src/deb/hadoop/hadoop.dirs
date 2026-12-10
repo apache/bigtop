@@ -1,4 +1,4 @@
-/etc/hadoop/conf.empty/
-/usr/lib/hadoop
-/usr/bin
-/usr/share/doc/hadoop
+@BIGTOP_PARENT_DIR@/etc/hadoop/conf.empty
+@BIGTOP_LIB_DIR@/hadoop
+@BIGTOP_BIN_DIR@
+@BIGTOP_DOC_DIR@/hadoop

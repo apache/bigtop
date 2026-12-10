@@ -20,7 +20,10 @@ set -e
 case "$1" in
     install|upgrade)
         getent group kafka >/dev/null || groupadd -r kafka
-        getent passwd kafka > /dev/null || useradd -c "kafka" -s /bin/bash -g kafka -d /var/lib/kafka kafka 2> /dev/null || :
+        if ! getent passwd kafka >/dev/null; then
+            adduser --system --ingroup kafka --home @BIGTOP_PARENT_DIR@/var/lib/kafka \
+                --no-create-home --gecos "Kafka" --shell /usr/sbin/nologin kafka >/dev/null
+        fi
     ;;
     abort-upgrade)
     ;;

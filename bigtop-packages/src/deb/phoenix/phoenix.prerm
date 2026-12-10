@@ -34,11 +34,11 @@ set -e
 
 
 case "$1" in
-    remove|upgrade|deconfigure)
-      update-alternatives --remove phoenix-conf /etc/phoenix/conf.dist || :
+    remove)
+      update-alternatives --remove phoenix-conf @BIGTOP_PARENT_DIR@/etc/phoenix/conf.dist || :
     ;;
 
-    failed-upgrade)
+    upgrade|deconfigure|failed-upgrade)
     ;;
 
     *)

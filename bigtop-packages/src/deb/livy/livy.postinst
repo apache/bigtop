@@ -19,8 +19,9 @@ set -e
 case "$1" in
     configure)
         # Install config alternatives
-        update-alternatives  --install /etc/livy/conf livy-conf /etc/livy/conf.dist 30
-        chown -R livy:livy /var/log/livy /var/lib/livy /var/run/livy /etc/livy/conf/
+        mkdir -p /etc/livy /var/log/livy /var/lib/livy /var/run/livy
+        update-alternatives --install /etc/livy/conf livy-conf @BIGTOP_PARENT_DIR@/etc/livy/conf.dist 30
+        chown -R livy:livy /var/log/livy /var/lib/livy /var/run/livy @BIGTOP_PARENT_DIR@/etc/livy/conf.dist
         chmod g+w /var/log/livy
         chmod 0755 /var/run/livy
     ;;

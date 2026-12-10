@@ -17,15 +17,15 @@
 
 # postinst script for zookeeper
 
-zookeeper_pkg_name=zookeeper
-
 set -e
 
 case "$1" in
     configure)
         # Install config alternatives
         chown -R zookeeper:zookeeper /var/log/zookeeper
-        update-alternatives  --install /etc/${zookeeper_pkg_name}/conf ${zookeeper_pkg_name}-conf /etc/${zookeeper_pkg_name}/conf.dist 30
+        mkdir -p /etc/zookeeper
+        update-alternatives --install /etc/zookeeper/conf zookeeper-conf @BIGTOP_PARENT_DIR@/etc/zookeeper/conf.dist 30
+        install -d -m 0755 -o zookeeper -g zookeeper @BIGTOP_PARENT_DIR@/var/lib/zookeeper
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)

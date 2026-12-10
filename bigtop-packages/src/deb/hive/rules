@@ -23,7 +23,7 @@
 # This has to be exported to make some magic below work.
 export DH_OPTIONS
 
-hive_pkg_name=hive
+hive_pkg_name=hive@BIGTOP_PKG_SUFFIX@
 
 %:
 	dh $@
@@ -38,7 +38,25 @@ override_dh_auto_build:
 .PHONY: hcatalog-server
 .PHONY: webhcat-server
 server2 metastore hcatalog-server webhcat-server:
-	bash debian/init.d.tmpl debian/hive-$@.svc deb debian/${hive_pkg_name}-$@.init
+	bash debian/install_init_scripts.sh $@
+
+override_dh_installinit:
+	set -e; for svc in server2 metastore hcatalog-server webhcat-server; do \
+	  dh_installinit -p${hive_pkg_name}-$$svc --name=hive-$$svc --no-start; \
+	done
+
+override_dh_installdeb:
+	# debhelper only discovers conffiles automatically below the global /etc.
+	set -e; if [ -n "@BIGTOP_PARENT_DIR@" ]; then \
+	  for pkg in ${hive_pkg_name} ${hive_pkg_name}-hcatalog ${hive_pkg_name}-webhcat \
+	      ${hive_pkg_name}-server2 ${hive_pkg_name}-metastore \
+	      ${hive_pkg_name}-hcatalog-server ${hive_pkg_name}-webhcat-server; do \
+	    find debian/$$pkg@BIGTOP_PARENT_DIR@/etc -type f \
+	      -printf '@BIGTOP_PARENT_DIR@/etc/%P\n' > debian/$$pkg.conffiles; \
+	    LC_ALL=C sort -o debian/$$pkg.conffiles debian/$$pkg.conffiles; \
+	  done; \
+	fi
+	dh_installdeb
 
 override_dh_strip_nondeterminism:
 	# This step is part of https://wiki.debian.org/ReproducibleBuilds
@@ -51,16 +69,28 @@ override_dh_auto_install: server2 metastore hcatalog-server webhcat-server
 	cp debian/hive-site.xml .
 	cp debian/hive.1 .
 	cp debian/hive-hcatalog.1 .
+	. debian/bigtop.bom; \
 	bash debian/install_hive.sh \
 	  --prefix=debian/tmp \
 	  --build-dir=build/dist \
-	  --doc-dir=/usr/share/doc/${hive_pkg_name}
-	# We need to get rid of jars that happen to be shipped in other CDH packages
-	rm -f debian/tmp/usr/lib/hive/lib/hbase-*.jar debian/tmp/usr/lib/hive/lib/zookeeper-*.jar
-	ln -s /usr/lib/hbase/hbase-common.jar /usr/lib/hbase/hbase-client.jar /usr/lib/hbase/hbase-hadoop-compat.jar /usr/lib/hbase/hbase-hadoop2-compat.jar debian/tmp/usr/lib/hive/lib
-	ln -s /usr/lib/hbase/hbase-procedure.jar /usr/lib/hbase/hbase-protocol.jar /usr/lib/hbase/hbase-server.jar debian/tmp/usr/lib/hive/lib/
-	ln -s /usr/lib/zookeeper/zookeeper.jar debian/tmp/usr/lib/hive/lib
-	ln -s /usr/lib/zookeeper/zookeeper-jute.jar debian/tmp/usr/lib/hive/lib
+	  --doc-dir=@BIGTOP_DOC_DIR@/hive \
+	  --bin-dir=@BIGTOP_BIN_DIR@ \
+	  --man-dir=@BIGTOP_MAN_DIR@ \
+	  --etc-default=@BIGTOP_ETC_DEFAULT@ \
+	  --hive-dir=@BIGTOP_LIB_DIR@/hive \
+	  --var-hive-dir=@BIGTOP_PARENT_DIR@/var/lib/hive \
+	  --hcatalog-dir=@BIGTOP_LIB_DIR@/hive-hcatalog \
+	  --var-hcatalog-dir=@BIGTOP_PARENT_DIR@/var/lib/hive-hcatalog \
+	  --etc-hive=@BIGTOP_PARENT_DIR@/etc/hive \
+	  --examples-dir=@BIGTOP_DOC_DIR@/hive/examples \
+	  --python-dir=@BIGTOP_LIB_DIR@/hive/lib/py \
+	  --hive-version="$${HIVE_BASE_VERSION:-$$HIVE_VERSION}"
+	# We need to get rid of jars that happen to be shipped in other Bigtop packages
+	rm -f debian/tmp@BIGTOP_LIB_DIR@/hive/lib/hbase-*.jar debian/tmp@BIGTOP_LIB_DIR@/hive/lib/zookeeper-*.jar
+	ln -s @BIGTOP_LIB_DIR@/hbase/hbase-common.jar @BIGTOP_LIB_DIR@/hbase/hbase-client.jar @BIGTOP_LIB_DIR@/hbase/hbase-hadoop-compat.jar @BIGTOP_LIB_DIR@/hbase/hbase-hadoop2-compat.jar debian/tmp@BIGTOP_LIB_DIR@/hive/lib
+	ln -s @BIGTOP_LIB_DIR@/hbase/hbase-procedure.jar @BIGTOP_LIB_DIR@/hbase/hbase-protocol.jar @BIGTOP_LIB_DIR@/hbase/hbase-server.jar debian/tmp@BIGTOP_LIB_DIR@/hive/lib/
+	ln -s @BIGTOP_LIB_DIR@/zookeeper/zookeeper.jar debian/tmp@BIGTOP_LIB_DIR@/hive/lib
+	ln -s @BIGTOP_LIB_DIR@/zookeeper/zookeeper-jute.jar debian/tmp@BIGTOP_LIB_DIR@/hive/lib
 	# Workaround for BIGTOP-583
-	rm -f debian/tmp/usr/lib/hive/lib/slf4j-log4j12-*.jar
-	bash debian/build-hive-install-file.sh >> debian/hive.install
+	rm -f debian/tmp@BIGTOP_LIB_DIR@/hive/lib/slf4j-log4j12-*.jar
+	bash debian/build-hive-install-file.sh > debian/${hive_pkg_name}.install
