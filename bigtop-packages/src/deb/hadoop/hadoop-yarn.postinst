@@ -21,14 +21,14 @@ set -e
 
 case "$1" in
     configure)
-	chown root:yarn /usr/lib/hadoop-yarn/bin/container-executor
-	chmod 4754 /usr/lib/hadoop-yarn/bin/container-executor
-	mkdir -p /var/log/hadoop-yarn /run/hadoop-yarn /var/lib/hadoop-yarn/cache || :
+	chown root:yarn @BIGTOP_LIB_DIR@/hadoop-yarn/bin/container-executor
+	chmod 4754 @BIGTOP_LIB_DIR@/hadoop-yarn/bin/container-executor
+	mkdir -p /var/log/hadoop-yarn /run/hadoop-yarn @BIGTOP_PARENT_DIR@/var/lib/hadoop-yarn/cache || :
 	chown yarn:hadoop /var/log/hadoop-yarn /run/hadoop-yarn
-	chmod g+w /var/log/hadoop-yarn /run/hadoop-yarn
-	chown yarn:hadoop /var/lib/hadoop-yarn/ /var/lib/hadoop-yarn/cache
-	chmod 0755 /var/lib/hadoop-yarn
-	chmod 1777 /var/lib/hadoop-yarn/cache
+	chmod 0775 /var/log/hadoop-yarn /run/hadoop-yarn
+	chown yarn:hadoop @BIGTOP_PARENT_DIR@/var/lib/hadoop-yarn @BIGTOP_PARENT_DIR@/var/lib/hadoop-yarn/cache
+	chmod 0755 @BIGTOP_PARENT_DIR@/var/lib/hadoop-yarn
+	chmod 1777 @BIGTOP_PARENT_DIR@/var/lib/hadoop-yarn/cache
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)

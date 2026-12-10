@@ -39,8 +39,9 @@ case "$1" in
                   --system \
                   --ingroup livy \
                   --home /var/lib/livy \
+                  --no-create-home \
                   --gecos "Livy" \
-                  --shell /bin/false \
+                  --shell /usr/sbin/nologin \
                   livy >/dev/null
         fi
     ;;

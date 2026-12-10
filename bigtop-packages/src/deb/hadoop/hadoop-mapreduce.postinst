@@ -21,12 +21,12 @@ set -e
 
 case "$1" in
     configure)
-	mkdir -p /var/log/hadoop-mapreduce /run/hadoop-mapreduce /var/lib/hadoop-mapreduce/cache || :
-	chgrp -R hadoop /var/log/hadoop-mapreduce /run/hadoop-mapreduce
-	chmod g+w /run/hadoop-mapreduce /var/log/hadoop-mapreduce
-	chown mapred:hadoop /var/lib/hadoop-mapreduce /var/lib/hadoop-mapreduce/cache
-	chmod 0755 /var/lib/hadoop-mapreduce
-	chmod 1777 /var/lib/hadoop-mapreduce/cache
+	mkdir -p /var/log/hadoop-mapreduce /run/hadoop-mapreduce @BIGTOP_PARENT_DIR@/var/lib/hadoop-mapreduce/cache || :
+	chown mapred:hadoop /var/log/hadoop-mapreduce /run/hadoop-mapreduce
+	chmod 0775 /run/hadoop-mapreduce /var/log/hadoop-mapreduce
+	chown mapred:hadoop @BIGTOP_PARENT_DIR@/var/lib/hadoop-mapreduce @BIGTOP_PARENT_DIR@/var/lib/hadoop-mapreduce/cache
+	chmod 0775 @BIGTOP_PARENT_DIR@/var/lib/hadoop-mapreduce
+	chmod 1777 @BIGTOP_PARENT_DIR@/var/lib/hadoop-mapreduce/cache
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)

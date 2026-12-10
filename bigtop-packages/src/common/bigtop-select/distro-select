@@ -117,6 +117,8 @@ locked_contexts = {
                     ("spark-client", "spark")]
 }
 
+optional_locked_contexts = ("hive-client", "tez-client", "spark-client")
+
 command_symlinks = {
   "hadoop" : "hadoop-client/../../bin/hadoop",
   "hdfs" : "hadoop-hdfs-client/../../bin/hdfs",
@@ -248,6 +250,8 @@ def setPackages(packages, version, rpm_mode):
     os.symlink(target + "/" + leaves[pkg], linkname)
     if pkg in locked_contexts:
       for (kid, dir) in locked_contexts[pkg]:
+        if kid in optional_locked_contexts and not os.path.isdir(target + "/" + dir):
+          continue
         linkname = current + "/" + kid
         if os.path.islink(linkname):
           os.remove(linkname)
@@ -259,6 +263,8 @@ def createCommandSymlinks(packages, rpm_mode):
   for pkg in packages:
     if pkg in locked_contexts:
       for (child, dir) in locked_contexts[pkg]:
+        if child in optional_locked_contexts and not os.path.isdir(current + "/" + child):
+          continue
         work_packages.append(child)
   for symlink in command_symlinks:
     pkg = command_symlinks[symlink].split('/')[0]

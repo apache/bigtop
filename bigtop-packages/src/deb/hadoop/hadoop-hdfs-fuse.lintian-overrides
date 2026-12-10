@@ -1,1 +1,1 @@
-hadoop-hdfs-fuse: new-package-should-close-itp-bug
+hadoop@BIGTOP_PKG_SUFFIX@-hdfs-fuse: new-package-should-close-itp-bug

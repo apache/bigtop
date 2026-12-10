@@ -34,11 +34,11 @@ set -e
 
 
 case "$1" in
-    remove|upgrade|deconfigure)
-      update-alternatives --remove hbase-conf /etc/hbase/conf.dist || :
+    remove)
+      update-alternatives --remove hbase-conf @BIGTOP_PARENT_DIR@/etc/hbase/conf.dist || :
     ;;
 
-    failed-upgrade)
+    upgrade|deconfigure|failed-upgrade)
     ;;
 
     *)

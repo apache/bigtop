@@ -21,18 +21,18 @@ Build-Depends: debhelper (>= 9)
 Standards-Version: 3.9.4
 Homepage: http://flink.apache.org
 
-Package: flink
+Package: flink@BIGTOP_PKG_SUFFIX@
 Architecture: all
-Depends: bigtop-utils (>= 0.7), adduser
+Depends: ${misc:Depends}, bigtop-utils (>= 0.7), adduser
 Description: Apache Flink is an open source platform for distributed stream
              and batch data processing.
 
-Package: flink-jobmanager
+Package: flink@BIGTOP_PKG_SUFFIX@-jobmanager
 Architecture: all
-Depends: flink (= ${source:Version})
+Depends: ${misc:Depends}, flink@BIGTOP_PKG_SUFFIX@ (= ${source:Version}), lsb-base
 Description: Apache Flink Job Manager service.
 
-Package: flink-taskmanager
+Package: flink@BIGTOP_PKG_SUFFIX@-taskmanager
 Architecture: all
-Depends: flink (= ${source:Version})
+Depends: ${misc:Depends}, flink@BIGTOP_PKG_SUFFIX@ (= ${source:Version}), lsb-base
 Description: Apache Flink Task Manager Service.

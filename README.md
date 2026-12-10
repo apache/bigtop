@@ -186,6 +186,18 @@ __On all systems, Building Apache Bigtop requires certain set of tools__
 
   To avoid download wrong version of components when you have multiple repositories configured on your machine, you can use `-PpkgSuffix` to add bigtop version to package suffix, for example, package name `zookeeper` will be changed to `zookeeper_3_2_0` when using `Bigtop-3.2.0`
 
+  DEB packages use a dash-separated suffix. For example,
+  `./gradlew zookeeper-deb -PpkgSuffix -PparentDir=/usr/bigtop -PbigtopBaseVersion=3.6.0`
+  builds `zookeeper-3-6-0` with its payload under `/usr/bigtop/3.6.0`.
+  `bigtopBaseVersion` overrides the stack version used for package names and paths;
+  component source versions remain defined by `bigtop.bom`. The shared
+  `bigtop-select`, `bigtop-utils`, `bigtop-groovy`, and `bigtop-jsvc` package names
+  remain unversioned. Configuration links and service names remain system-wide.
+  Run `./gradlew checkDebianPackaging` to check both DEB modes, helper filenames,
+  internal dependencies, and rendering failures without downloading component
+  sources or compiling components. This check requires Bash, Make, and debhelper;
+  it also verifies Ranger plugin file ownership using staged fixture files.
+
 * __Enabling Parallel Build for packages(BIGTOP-4044)__
 
   Apache Bigtop defaults to non-parallel builds. Use -PbuildThreads with a number or a combination of numbers followed by 'C', such as '-PbuildThreads=2' or '-PbuildThreads=2C', to specify the number of CPU cores for Maven's parallel build feature, which can speed up the compilation process for compatible components.

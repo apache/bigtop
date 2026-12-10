@@ -1,2 +1,2 @@
-/usr/lib/hive/lib/hbase-*.jar
-/usr/lib/hive/lib/hive-hbase-handler*.jar
+@BIGTOP_PARENT_DIR_REL@usr/lib/hive/lib/hbase-*.jar
+@BIGTOP_PARENT_DIR_REL@usr/lib/hive/lib/hive-hbase-handler*.jar

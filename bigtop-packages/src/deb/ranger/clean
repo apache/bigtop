@@ -1,0 +1,6 @@
+debian/ranger@BIGTOP_PKG_SUFFIX@-*.install
+debian/ranger@BIGTOP_PKG_SUFFIX@-*.dirs
+debian/ranger@BIGTOP_PKG_SUFFIX@-*.preinst
+debian/ranger@BIGTOP_PKG_SUFFIX@-*.postinst
+debian/ranger@BIGTOP_PKG_SUFFIX@-*.prerm
+debian/ranger@BIGTOP_PKG_SUFFIX@-*.conffiles

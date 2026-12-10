@@ -1,0 +1,2 @@
+debian/hadoop@BIGTOP_PKG_SUFFIX@-*.init
+debian/*.conffiles

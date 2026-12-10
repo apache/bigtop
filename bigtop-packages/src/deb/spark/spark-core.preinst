@@ -38,9 +38,10 @@ case "$1" in
                 adduser \
                   --system \
                   --ingroup spark \
-                  --home /var/lib/spark \
+                  --home @BIGTOP_PARENT_DIR@/var/lib/spark \
+                  --no-create-home \
                   --gecos "Spark" \
-                  --shell /bin/false \
+                  --shell /usr/sbin/nologin \
                   spark >/dev/null
         fi
     ;;

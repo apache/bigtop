@@ -1,1 +1,1 @@
-/usr/lib/libhdfs.*
+@BIGTOP_LIB_DIR@/libhdfs.*

@@ -15,20 +15,32 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-SRC_PKG=hbase
-for node in master regionserver rest thrift thrift2; do
+set -e
+
+SRC_PKG=hbase@BIGTOP_PKG_SUFFIX@
+for node in master regionserver rest thrift; do
     service_pkgdir=debian/$SRC_PKG-$node
+    init_file=debian/$SRC_PKG-$node.init
     if [ "$node" == "regionserver" ] ; then
         # Region servers start from a different template that allows
         # them to run multiple concurrent instances of the daemon
         template=debian/regionserver-init.d.tpl
-        sed -i -e "s|@INIT_DEFAULT_START@|2 3 4 5|" $template
-        sed -i -e "s|@INIT_DEFAULT_STOP@|0 1 6|" $template
-        sed -e "s|@HBASE_DAEMON@|$node|" -e "s|@CHKCONFIG@|2345 87 13|" $template > debian/hbase-$node.init
+        sed -e "s|@INIT_DEFAULT_START@|2 3 4 5|" \
+            -e "s|@INIT_DEFAULT_STOP@|0 1 6|" \
+            -e "s|@HBASE_DAEMON@|$node|" \
+            -e "s|@CHKCONFIG@|2345 87 13|" \
+            -e 's|/usr/lib/hbase|@BIGTOP_LIB_DIR@/hbase|g' \
+            -e 's|/etc/default|@BIGTOP_ETC_DEFAULT@|g' \
+            $template > $init_file
     else
-        sed -e "s|@HBASE_DAEMON@|$node|" debian/hbase.svc > debian/hbase-$node.svc
-	bash debian/init.d.tmpl debian/hbase-$node.svc deb debian/hbase-$node.init 
+        sed -e "s|@HBASE_DAEMON@|$node|" \
+            -e 's|/usr/lib/hbase|@BIGTOP_LIB_DIR@/hbase|g' \
+            -e 's|/etc/default|@BIGTOP_ETC_DEFAULT@|g' \
+            -e 's|/var/lib/hbase|@BIGTOP_PARENT_DIR@/var/lib/hbase|g' \
+            debian/hbase.svc > debian/hbase-$node.svc
+        bash debian/init.d.tmpl debian/hbase-$node.svc deb $init_file
     fi
+    chmod 0755 $init_file
 
     mkdir -p $service_pkgdir/usr/share/lintian/overrides
     echo "$SRC_PKG-$node: new-package-should-close-itp-bug" > $service_pkgdir/usr/share/lintian/overrides/$SRC_PKG-$node

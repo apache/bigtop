@@ -28,6 +28,7 @@ usage: $0 <options>
      --lib-dir=DIR               path to install livy home [/usr/lib/livy]
      --installed-lib-dir=DIR     path where lib-dir will end up on target system
      --bin-dir=DIR               path to install bins [/usr/bin]
+     --etc-livy=DIR              path to install livy conf [/etc/livy]
      ... [ see source for more similar options ]
   "
   exit 1
@@ -40,6 +41,7 @@ OPTS=$(getopt \
   -l 'lib-dir:' \
   -l 'installed-lib-dir:' \
   -l 'bin-dir:' \
+  -l 'etc-livy:' \
   -l 'build-dir:' -- "$@")
 
 if [ $? != 0 ] ; then
@@ -64,6 +66,9 @@ while true ; do
         --bin-dir)
         BIN_DIR=$2 ; shift 2
         ;;
+        --etc-livy)
+        ETC_LIVY=$2 ; shift 2
+        ;;
         --)
         shift ; break
         ;;
@@ -84,7 +89,8 @@ done
 
 LIB_DIR=${LIB_DIR:-/usr/lib/livy}
 INSTALLED_LIB_DIR=${INSTALLED_LIB_DIR:-/usr/lib/livy}
-CONF_DIR=${CONF_DIR:-/etc/livy/conf.dist}
+ETC_LIVY=${ETC_LIVY:-/etc/livy}
+CONF_DIR=${CONF_DIR:-${ETC_LIVY}/conf.dist}
 
 install -d -m 0755 $PREFIX/$LIB_DIR
 install -d -m 0755 $PREFIX/$LIB_DIR/bin

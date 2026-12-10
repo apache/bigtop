@@ -19,10 +19,13 @@ set -e
 
 case "$1" in
     configure)
-        update-alternatives --install /etc/kafka/conf kafka-conf /etc/kafka/conf.dist 30
+        mkdir -p /etc/kafka @BIGTOP_PARENT_DIR@/var/lib/kafka /var/log/kafka /var/run/kafka
+        update-alternatives --install /etc/kafka/conf kafka-conf @BIGTOP_PARENT_DIR@/etc/kafka/conf.dist 30
+        chown kafka:kafka /etc/kafka
         chown kafka:kafka -R /var/log/kafka
         chown kafka:kafka -R /var/run/kafka
-        chown kafka:kafka -R /var/lib/kafka
+        chown kafka:kafka -R @BIGTOP_PARENT_DIR@/var/lib/kafka
+        chmod 0755 /etc/kafka @BIGTOP_PARENT_DIR@/var/lib/kafka /var/log/kafka /var/run/kafka
     ;;
     abort-upgrade|abort-remove|abort-deconfigure)
     ;;

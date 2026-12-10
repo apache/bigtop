@@ -1,0 +1,2 @@
+debian/livy@BIGTOP_PKG_SUFFIX@.livy-server.init
+debian/livy@BIGTOP_PKG_SUFFIX@.conffiles

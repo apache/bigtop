@@ -22,7 +22,8 @@ set -e
 case "$1" in
     configure)
         mkdir -p /var/log/hadoop-kms /var/run/hadoop-kms || :
-        chown kms:kms /var/lib/hadoop-kms /var/log/hadoop-kms /var/run/hadoop-kms
+        chown kms:kms @BIGTOP_PARENT_DIR@/var/lib/hadoop-kms /var/log/hadoop-kms /var/run/hadoop-kms
+        chmod 0775 @BIGTOP_PARENT_DIR@/var/lib/hadoop-kms /var/log/hadoop-kms /var/run/hadoop-kms
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)

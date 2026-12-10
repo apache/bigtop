@@ -38,9 +38,10 @@ case "$1" in
                 adduser \
                   --system \
                   --ingroup solr \
-                  --home /var/lib/solr \
+                  --home @BIGTOP_PARENT_DIR@/var/lib/solr \
+                  --no-create-home \
                   --gecos "Solr" \
-                  --shell /bin/false \
+                  --shell /usr/sbin/nologin \
                   solr >/dev/null
         fi
     ;;

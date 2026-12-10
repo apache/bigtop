@@ -786,6 +786,7 @@ fi
 %{usr_lib_hadoop}/lib
 %{usr_lib_hadoop}/sbin
 %{usr_lib_hadoop}/bin
+%{usr_lib_hadoop}/conf
 %{usr_lib_hadoop}/etc
 %{usr_lib_hadoop}/logs
 %{usr_lib_hadoop}/tools

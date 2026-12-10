@@ -1,0 +1,2 @@
+debian/spark@BIGTOP_PKG_SUFFIX@-*.init
+debian/*.conffiles

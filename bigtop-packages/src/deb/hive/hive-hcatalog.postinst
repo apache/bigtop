@@ -18,9 +18,12 @@ set -e
 
 case "$1" in
     configure)
-	chown hive:hive -R /var/lib/hive-hcatalog /var/log/hive-hcatalog
+        mkdir -p /etc/hive-hcatalog
+        chown hive:hive /etc/hive-hcatalog
+        chown hive:hive -R @BIGTOP_PARENT_DIR@/var/lib/hive-hcatalog /var/log/hive-hcatalog
+        chmod 0775 /etc/hive-hcatalog @BIGTOP_PARENT_DIR@/var/lib/hive-hcatalog /var/log/hive-hcatalog
         # Install config alternatives
-        update-alternatives  --install /etc/hive-hcatalog/conf hive-hcatalog-conf /etc/hive-hcatalog/conf.dist 30
+        update-alternatives --install /etc/hive-hcatalog/conf hive-hcatalog-conf @BIGTOP_PARENT_DIR@/etc/hive-hcatalog/conf.dist 30
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)

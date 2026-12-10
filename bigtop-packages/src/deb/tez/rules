@@ -24,9 +24,7 @@ export DH_VERBOSE=1
 # This has to be exported to make some magic below work.
 export DH_OPTIONS
 
-tez_pkg_name=tez
-tez_home=/usr/lib/tez
-lib_tez=/usr/lib/tez/lib
+lib_tez=@BIGTOP_LIB_DIR@/tez/lib
 
 %:
 	dh $@
@@ -40,11 +38,29 @@ override_dh_auto_install:
 	cp debian/tez-site.xml .
 	bash -x debian/install_tez.sh \
 		--build-dir=. \
-		--doc-dir=usr/share/doc/${tez_pkg_name}-doc \
-		--prefix=debian/tmp
-	rm -f debian/tmp/usr/lib/${tez_pkg_name}/lib/slf4j-reload4j-*.jar
-	rm -f debian/tmp/usr/lib/${tez_pkg_name}/lib/hadoop-*.jar
-	ln -sf /usr/lib/hadoop-hdfs/hadoop-hdfs-client.jar debian/tmp/${lib_tez}/hadoop-hdfs-client.jar
-	ln -sf /usr/lib/hadoop-mapreduce/hadoop-mapreduce-client-common.jar debian/tmp/${lib_tez}/hadoop-mapreduce-client-common.jar
-	ln -sf /usr/lib/hadoop-mapreduce/hadoop-mapreduce-client-core.jar debian/tmp/${lib_tez}/hhadoop-mapreduce-client-core.jar
-	ln -sf /usr/lib/hadoop-yarn/hadoop-yarn-server-timeline-pluginstorage.jar debian/tmp/${lib_tez}/hadoop-yarn-server-timeline-pluginstorage.jar
+		--prefix=debian/tmp \
+		--doc-dir=@BIGTOP_DOC_DIR@/tez \
+		--man-dir=@BIGTOP_MAN_DIR@ \
+		--lib-dir=@BIGTOP_LIB_DIR@/tez \
+		--etc-tez=@BIGTOP_PARENT_DIR@/etc/tez
+	rm -f debian/tmp$(lib_tez)/slf4j-reload4j-*.jar
+	rm -f debian/tmp$(lib_tez)/hadoop-*.jar
+	ln -sf @BIGTOP_LIB_DIR@/hadoop-hdfs/hadoop-hdfs-client.jar debian/tmp$(lib_tez)/hadoop-hdfs-client.jar
+	ln -sf @BIGTOP_LIB_DIR@/hadoop-mapreduce/hadoop-mapreduce-client-common.jar debian/tmp$(lib_tez)/hadoop-mapreduce-client-common.jar
+	ln -sf @BIGTOP_LIB_DIR@/hadoop-mapreduce/hadoop-mapreduce-client-core.jar debian/tmp$(lib_tez)/hadoop-mapreduce-client-core.jar
+	ln -sf @BIGTOP_LIB_DIR@/hadoop-yarn/hadoop-yarn-server-timeline-pluginstorage.jar debian/tmp$(lib_tez)/hadoop-yarn-server-timeline-pluginstorage.jar
+
+override_dh_installdeb:
+	# Configuration outside the global /etc needs explicit conffile metadata.
+	set -e; if [ -n "@BIGTOP_PARENT_DIR@" ]; then \
+	  for pkg in $$(dh_listpackages); do \
+	    if [ -d debian/$$pkg@BIGTOP_PARENT_DIR@/etc ]; then \
+	      find debian/$$pkg@BIGTOP_PARENT_DIR@/etc -type f \
+	        -printf '@BIGTOP_PARENT_DIR@/etc/%P\n' > debian/$$pkg.conffiles; \
+	      LC_ALL=C sort -o debian/$$pkg.conffiles debian/$$pkg.conffiles; \
+	    fi; \
+	  done; \
+	fi
+	dh_installdeb
+
+override_dh_strip_nondeterminism:

@@ -21,10 +21,13 @@ set -e
 case "$1" in
     configure)
         # Install config alternatives
-        update-alternatives  --install /etc/${pkg_name}/conf ${pkg_name}-conf \
-            /etc/${pkg_name}/conf.dist 30
-        chown -R zeppelin:zeppelin /var/log/${pkg_name} /var/lib/${pkg_name} \
-            /var/run/${pkg_name} /etc/${pkg_name}/conf/
+        mkdir -p /etc/${pkg_name} /var/log/${pkg_name} /var/run/${pkg_name} \
+            @BIGTOP_PARENT_DIR@/var/lib/${pkg_name}
+        update-alternatives --install /etc/${pkg_name}/conf ${pkg_name}-conf \
+            @BIGTOP_PARENT_DIR@/etc/${pkg_name}/conf.dist 30
+        chown zeppelin:zeppelin /etc/${pkg_name}
+        chown -R zeppelin:zeppelin /var/log/${pkg_name} @BIGTOP_PARENT_DIR@/var/lib/${pkg_name} \
+            /var/run/${pkg_name} @BIGTOP_PARENT_DIR@/etc/${pkg_name}/conf.dist
         chmod g+w /var/log/${pkg_name}
         chmod 0755 /var/run/${pkg_name}
 

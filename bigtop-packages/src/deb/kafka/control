@@ -17,18 +17,18 @@ Source: kafka
 Section: misc
 Priority: extra
 Maintainer: Bigtop <dev@bigtop.apache.org>
-Build-Depends: debhelper (>= 7.0.50~)
+Build-Depends: debhelper (>= 9)
 Standards-Version: 3.8.0
 Homepage: http://kafka.apache.org/
 
-Package: kafka
+Package: kafka@BIGTOP_PKG_SUFFIX@
 Architecture: all
-Depends: zookeeper, bigtop-utils (>= 0.7)
+Depends: ${misc:Depends}, zookeeper@BIGTOP_PKG_SUFFIX@, bigtop-utils (>= 0.7), adduser
 Description: Apache Kafka is publish-subscribe messaging rethought as a distributed commit log.
  A single Kafka broker can handle hundreds of megabytes of reads and writes per second from thousands of clients. It can be elastically and transparently expanded without downtime. Data streams are partitioned and spread over a cluster of machines to allow data streams larger than the capability of any single machine and to allow clusters of co-ordinated consumers
 
-Package: kafka-server
+Package: kafka@BIGTOP_PKG_SUFFIX@-server
 Architecture: all
-Depends: kafka
+Depends: ${misc:Depends}, kafka@BIGTOP_PKG_SUFFIX@ (= ${source:Version}), lsb-base
 Description: Bundles the init script for kafka server.
  This package starts the kafka server on startup

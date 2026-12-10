@@ -1,5 +1,8 @@
-/etc/default
-/etc/solr
-/usr/lib/solr
-/usr/bin/solrctl
-/var
+@BIGTOP_PARENT_DIR_REL@etc/default/solr
+@BIGTOP_PARENT_DIR_REL@etc/default/solr.in.sh
+@BIGTOP_PARENT_DIR_REL@etc/solr/conf.dist
+@BIGTOP_PARENT_DIR_REL@usr/lib/solr
+@BIGTOP_PARENT_DIR_REL@usr/bin/solrctl
+@BIGTOP_PARENT_DIR_REL@var/lib/solr
+var/log/solr
+var/run/solr

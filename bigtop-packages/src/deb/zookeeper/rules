@@ -23,10 +23,10 @@ export DH_VERBOSE=1
 # This has to be exported to make some magic below work.
 export DH_OPTIONS
 
-zookeeper_pkg_name=zookeeper
+zookeeper_pkg_name=zookeeper@BIGTOP_PKG_SUFFIX@
 
 %:
-	dh $@
+	dh $@ --with systemd
 
 override_dh_auto_build:
 	bash debian/do-component-build -Divy.home=${HOME}/.ivy2
@@ -35,17 +35,55 @@ override_dh_auto_build:
 
 override_dh_auto_install:
 	cp debian/zookeeper.1 debian/zoo.cfg debian/zookeeper.default debian/zookeeper-server.service debian/zookeeper-server.tmpfile .
+	sed -i 's|^dataDir=.*|dataDir=@BIGTOP_PARENT_DIR@/var/lib/zookeeper|' zoo.cfg
 	bash -x debian/install_zookeeper.sh \
 	  --build-dir=build \
-	  --prefix=debian/$(zookeeper_pkg_name)
-	   # Move native files to a dedicated package
-	   mkdir -p debian/zookeeper-native/usr/bin
-	   mkdir -p debian/zookeeper-native/usr/lib
-	   mv debian/zookeeper/usr/bin/cli_* debian/zookeeper/usr/bin/load_gen debian/zookeeper-native/usr/bin/
-	   mv debian/zookeeper/usr/lib/libzookeeper* debian/zookeeper-native/usr/lib/
-	   mv debian/zookeeper/usr/lib/zookeeper-native debian/zookeeper-native/usr/lib/
-	   mv debian/zookeeper/usr/include debian/zookeeper-native/usr/include
-	bash debian/init.d.tmpl debian/zookeeper-rest.svc deb debian/zookeeper-rest.init
+	  --prefix=debian/$(zookeeper_pkg_name) \
+	  --doc-dir=@BIGTOP_DOC_DIR@/zookeeper \
+	  --lib-dir=@BIGTOP_LIB_DIR@/zookeeper \
+	  --bin-dir=@BIGTOP_BIN_DIR@ \
+	  --man-dir=@BIGTOP_MAN_DIR@ \
+	  --conf-dist-dir=@BIGTOP_PARENT_DIR@/etc/zookeeper/conf.dist \
+	  --etc-default=@BIGTOP_ETC_DEFAULT@ \
+	  --system-include-dir=@BIGTOP_INCLUDE_DIR@ \
+	  --system-lib-dir=@BIGTOP_LIB_DIR@
+	# Move native files to a dedicated package.
+	mkdir -p debian/$(zookeeper_pkg_name)-native@BIGTOP_BIN_DIR@ \
+	  debian/$(zookeeper_pkg_name)-native@BIGTOP_LIB_DIR@ \
+	  debian/$(zookeeper_pkg_name)-native@BIGTOP_INCLUDE_DIR@
+	mv debian/$(zookeeper_pkg_name)@BIGTOP_BIN_DIR@/cli_* debian/$(zookeeper_pkg_name)@BIGTOP_BIN_DIR@/load_gen* debian/$(zookeeper_pkg_name)-native@BIGTOP_BIN_DIR@/
+	mv debian/$(zookeeper_pkg_name)@BIGTOP_LIB_DIR@/libzookeeper* debian/$(zookeeper_pkg_name)-native@BIGTOP_LIB_DIR@/
+	mv debian/$(zookeeper_pkg_name)@BIGTOP_LIB_DIR@/zookeeper-native debian/$(zookeeper_pkg_name)-native@BIGTOP_LIB_DIR@/
+	mv debian/$(zookeeper_pkg_name)@BIGTOP_INCLUDE_DIR@/* debian/$(zookeeper_pkg_name)-native@BIGTOP_INCLUDE_DIR@/
+	bash debian/init.d.tmpl debian/zookeeper-rest.svc deb debian/$(zookeeper_pkg_name)-rest.zookeeper-rest.init
+	sed -i -e 's|/usr/lib/zookeeper|@BIGTOP_LIB_DIR@/zookeeper|g' \
+	  -e 's|/etc/default|@BIGTOP_ETC_DEFAULT@|g' debian/$(zookeeper_pkg_name)-rest.zookeeper-rest.init
+	# Service definitions stay in the system-wide service directories.
+	install -D -m 0644 zookeeper-server.service debian/$(zookeeper_pkg_name)-server/lib/systemd/system/zookeeper-server.service
+	sed -i 's|/usr/bin/zookeeper-server|@BIGTOP_BIN_DIR@/zookeeper-server|g' debian/$(zookeeper_pkg_name)-server/lib/systemd/system/zookeeper-server.service
+	install -D -m 0644 zookeeper-server.tmpfile debian/$(zookeeper_pkg_name)-server/usr/lib/tmpfiles.d/zookeeper-server.conf
+
+override_dh_installinit:
+	dh_installinit -p$(zookeeper_pkg_name)-rest --name=zookeeper-rest
+
+override_dh_installdeb:
+	# Configuration outside the global /etc needs explicit conffile metadata.
+	set -e; if [ -n "@BIGTOP_PARENT_DIR@" ]; then \
+	  for pkg in $$(dh_listpackages); do \
+	    if [ -d debian/$$pkg@BIGTOP_PARENT_DIR@/etc ]; then \
+	      find debian/$$pkg@BIGTOP_PARENT_DIR@/etc -type f \
+	        -printf '@BIGTOP_PARENT_DIR@/etc/%P\n' > debian/$$pkg.conffiles; \
+	      LC_ALL=C sort -o debian/$$pkg.conffiles debian/$$pkg.conffiles; \
+	    fi; \
+	  done; \
+	fi
+	dh_installdeb
 
 override_dh_strip:
 	dh_strip --no-automatic-dbgsym
+
+override_dh_shlibdeps:
+	dh_shlibdeps -l$(CURDIR)/debian/$(zookeeper_pkg_name)-native@BIGTOP_LIB_DIR@
+
+# Preserve the upstream jars, including any embedded signatures.
+override_dh_strip_nondeterminism:

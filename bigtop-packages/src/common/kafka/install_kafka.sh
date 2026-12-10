@@ -187,6 +187,7 @@ cp -a ${BUILD_DIR}/config/{tools-log4j.properties,server.properties,log4j.proper
 # BIGTOP-1886
 sed -i -e "s|=log-cleaner.log|=$\{kafka.logs.dir\}/log-cleaner.log|" $PREFIX/$CONF_DIST_DIR/log4j.properties
 ln -s $CONF_DIR $PREFIX/$LIB_DIR/config
+ln -s $CONF_DIR $PREFIX/$LIB_DIR/conf
 
 # Creating symlink to /var/log/kafka
 ln -s /var/log/kafka ${PREFIX}/$LIB_DIR/logs
