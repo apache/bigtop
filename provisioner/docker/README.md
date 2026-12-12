@@ -20,7 +20,10 @@
 ## Ubuntu 26.04
 
 `config_ubuntu-26.04.yaml` uses the APT repository built in the checkout at
-`output/apt`. For a signed repository, set `repo_apt_key_source` in the YAML to
+`output/apt` and the `bigtop/puppet:trunk-ubuntu-26.04` image. Build that image
+from this checkout with `./gradlew -POS=ubuntu-26.04 bigtop-puppet`, and generate
+the repository with `./gradlew apt` in the Ubuntu 26.04 build environment after
+building the packages. For a signed repository, set `repo_apt_key_source` in the YAML to
 the armored public key's HTTPS URL or its absolute path inside the container. For
 example, a key exported to `output/apt/repo-key.asc` can be referenced as
 `/bigtop-home/output/apt/repo-key.asc`. The default is the Apache Bigtop APT key.
@@ -30,12 +33,17 @@ The signature override applies to the Bigtop source for this cluster.
 
 ```bash
 ./docker-hadoop.sh --docker-compose-plugin -C config_ubuntu-26.04.yaml \
-  --disable-gpg-check --create 3 --smoke-tests
+  --repo file:///bigtop-home/output/apt --disable-gpg-check --create 3 --smoke-tests
 ```
 
 Airflow 2.11.0 requires a Python version older than Ubuntu 26.04's Python 3.14.
 When building the packages for 26.04, use `./gradlew pkgs -x airflow-pkg` in
 the Ubuntu 26.04 build image.
+
+To check smoke-test exit-status propagation without Docker, run
+`python3 provisioner/docker/tests/test_smoke_test_status.py` from the checkout
+root. This uses test doubles for Docker, Gradle and HDFS setup; native smoke
+tests still require a provisioned cluster.
 
 ## Overview
 
@@ -142,12 +150,20 @@ usage: docker-hadoop.sh [-C file ] args
 
 * There are several parameters can be configured in config.yaml:
 
-1) Modify memory limit for Docker containers
+1) Modify memory limit for Docker containers, not lower 8gb 
 
 ```
 docker:
-        memory_limit: "2g"
+        memory_limit: "10g"
 
+```
+
+smoke tests consumption example
+```bash
+CONTAINER ID   NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+fb9147e5e49c   20261211_163825_r15873-bigtop-1   151.57%   6.215GiB / 60GiB      10.36%    650MB / 1.31GB    29.5MB / 4.19GB   1113
+52a241a23768   20261211_163825_r15873-bigtop-3   0.19%     1.433GiB / 60GiB      2.39%     1.73GB / 411MB    12.5MB / 3.14GB   238
+8f9a4a01c687   20261211_163825_r15873-bigtop-2   0.19%     1.843GiB / 60GiB      3.07%     1.73GB / 945MB    7.97MB / 3.12GB   250
 ```
 
 2) Enable local repository
