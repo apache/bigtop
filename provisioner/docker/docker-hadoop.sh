@@ -141,7 +141,12 @@ create() {
 
     # Start provisioning
     generate-hosts
-    bootstrap $distro $enable_local_repo
+    if [ "$distro" = debian ] && [ "$repo" = file:///bigtop-home/output/apt ]; then
+        # Puppet already manages the local source and its signature policy.
+        bootstrap "$distro" false
+    else
+        bootstrap "$distro" "$enable_local_repo"
+    fi
     provision
 }
 
@@ -177,6 +182,12 @@ hadoop_cluster_node::cluster_components: $3
 hadoop_cluster_node::cluster_nodes: [$node_list]
 hadoop::common_yarn::yarn_resourcemanager_scheduler_class: org.apache.hadoop.yarn.server.resourcemanager.scheduler.capacity.CapacityScheduler
 EOF
+
+    repo_apt_key_source=$(get-yaml-config repo_apt_key_source)
+    if [ -n "$repo_apt_key_source" ]; then
+        ruby -ryaml -e 'puts({"bigtop::bigtop_repo_apt_key_source" => ARGV.fetch(0)}.to_yaml.sub(/\A---\n/, ""))' \
+            "$repo_apt_key_source" >> ./config/hieradata/site.yaml
+    fi
 }
 
 copy-to-instances() {
@@ -200,8 +211,8 @@ provision() {
     get_nodes
     for node in ${NODES[*]}; do
         (
-        bigtop-puppet $node
-        result=$?
+        result=0
+        bigtop-puppet "$node" || result=$?
         # 0: The run succeeded with no changes or failures; the system was already in the desired state.
         # 1: The run failed, or wasn't attempted due to another run already in progress.
         # 2: The run succeeded, and some resources were changed.
@@ -214,7 +225,8 @@ provision() {
     done
     wait
     if [ `find . -maxdepth 1 -type f -name ".error_msg_*" | wc -l` -gt 0 ]; then
-      cat .error_msg_* 2>/dev/null && exit 1
+      cat .error_msg_* >&2
+      return 1
     fi
 }
 
