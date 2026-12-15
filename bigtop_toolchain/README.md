@@ -22,7 +22,7 @@ Puppet module for configuring a host for building BigTop. It installs:
 
 **Apache Ant 1.9**
 
-**OpenJDK 1.8**
+**OpenJDK 1.8 (default), 11 and 17**
 
 **Apache Maven 3.5**
 
@@ -36,6 +36,8 @@ These can be individually applied using:
 
 
 	node "node1.example.com" {
+	  include bigtop_toolchain::jdk11
+	  include bigtop_toolchain::jdk17
 	  include bigtop_toolchain::jdk
 	  include bigtop_toolchain::maven
 	  include bigtop_toolchain::ant
@@ -56,11 +58,37 @@ It will create a user jenkins with the required environment variables set for
 building BigTop:
 ```
 MAVEN_HOME=/usr/local/maven
-JAVA_HOME=/usr/lib/jvm/java-1.8.0-openjdk.x86_64
+JAVA8_HOME=/usr/lib/jvm/java-1.8.0
+JAVA11_HOME=/usr/lib/jvm/java-11
+JAVA17_HOME=/usr/lib/jvm/java-17
+JAVA_HOME=$JAVA8_HOME
 ANT_HOME=/usr/local/ant
 GRADLE_HOME=/usr/local/gradle
 PATH=$MAVEN_HOME/bin:$ANT_HOME/bin:$FORREST_HOME/bin:$GRADLE_HOME/bin:$PATH
 ```
+
+The actual paths of JAVA*_HOME depend on the distribution. On every
+distribution, the JDKs are also available as `/usr/lib/jvm/java-1.8.0`,
+`/usr/lib/jvm/java-11` and `/usr/lib/jvm/java-17`.
+
+OpenJDK 8 is the default and is used to run Gradle of Bigtop itself.
+The JDK used for building a component can be switched by:
+
+* passing `--preferred-java-version 11|17` to `bigtop-ci/build.sh`
+  (or `./gradlew <target>-pkg-ind -Ppreferred-java-version=17`), which sets
+  `BIGTOP_PREFERRED_JAVA_VERSION` in the build container. do-component-build of
+  the component switches JDK by it, e.g.:
+  ```
+  if [ -n "${BIGTOP_PREFERRED_JAVA_VERSION}" ]; then
+    export JAVA_HOME="/usr/lib/jvm/java-${BIGTOP_PREFERRED_JAVA_VERSION}"
+    export PATH=$JAVA_HOME/bin:$PATH
+  fi
+  ```
+* setting `JAVA_HOME` (and `PATH`) to `$JAVA11_HOME` or `$JAVA17_HOME`
+  in a build script such as do-component-build, or
+* changing the system default by `update-alternatives --config java`
+  (RPM based distros) or `update-java-alternatives --set <jdk>`
+  (DEB based distros).
 
 If you do not want to use a puppet master this module can be applied
 standalone with a command such as:
