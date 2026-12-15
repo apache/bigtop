@@ -33,12 +33,42 @@ override_dh_auto_build:
 override_dh_auto_install:
 	sh -x debian/install_solr.sh \
 	  --build-dir=solr/build/solr-${SOLR_BASE_VERSION} \
-	  --doc-dir=/usr/share/doc/solr-doc \
+	  --doc-dir=@BIGTOP_DOC_DIR@/solr-doc \
+	  --bin-dir=@BIGTOP_BIN_DIR@ \
+	  --man-dir=@BIGTOP_MAN_DIR@ \
+	  --etc-default=@BIGTOP_ETC_DEFAULT@ \
+	  --lib-dir=@BIGTOP_LIB_DIR@/solr \
+	  --var-dir=@BIGTOP_PARENT_DIR@/var/lib/solr \
+	  --etc-solr=@BIGTOP_PARENT_DIR@/etc/solr \
 	  --distro-dir=debian \
 	  --prefix=debian/tmp
-	install -d -m 0755 debian/tmp/etc/init.d
-	cp debian/solr-server.init.debian debian/tmp/etc/init.d/solr-server
-	chmod 755 debian/tmp/etc/init.d/solr-server
+	cp debian/solr-server.init.debian debian/solr@BIGTOP_PKG_SUFFIX@-server.solr-server.init
+	# Common files are copied after rendering; relocate their staged copies.
+	sed -i \
+	  -e 's|/usr/lib/solr|@BIGTOP_LIB_DIR@/solr|g' \
+	  -e 's|/usr/bin/solrctl|@BIGTOP_BIN_DIR@/solrctl|g' \
+	  -e 's|/etc/default|@BIGTOP_ETC_DEFAULT@|g' \
+	  -e 's|/var/lib/solr|@BIGTOP_PARENT_DIR@/var/lib/solr|g' \
+	  debian/solr@BIGTOP_PKG_SUFFIX@-server.solr-server.init \
+	  debian/tmp@BIGTOP_LIB_DIR@/solr/bin/solrd \
+	  debian/tmp@BIGTOP_BIN_DIR@/solrctl \
+	  debian/tmp@BIGTOP_ETC_DEFAULT@/solr \
+	  debian/tmp@BIGTOP_ETC_DEFAULT@/solr.in.sh
+
+override_dh_installinit:
+	dh_installinit -psolr@BIGTOP_PKG_SUFFIX@-server --name=solr-server
+
+override_dh_installdeb:
+	# debhelper only discovers conffiles automatically below the global /etc.
+	set -e; if [ -n "@BIGTOP_PARENT_DIR@" ]; then \
+	  find debian/solr@BIGTOP_PKG_SUFFIX@@BIGTOP_PARENT_DIR@/etc -type f \
+	    -printf '@BIGTOP_PARENT_DIR@/etc/%P\n' > debian/solr@BIGTOP_PKG_SUFFIX@.conffiles; \
+	  LC_ALL=C sort -o debian/solr@BIGTOP_PKG_SUFFIX@.conffiles \
+	    debian/solr@BIGTOP_PKG_SUFFIX@.conffiles; \
+	fi
+	dh_installdeb
 
 override_dh_installchangelogs:
 	dh_installchangelogs -Xchanges
+
+override_dh_strip_nondeterminism:

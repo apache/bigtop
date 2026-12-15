@@ -16,8 +16,10 @@
 %define livy_name livy
 %define livy_pkg_name %{livy_name}%{pkg_name_suffix}
 %define lib_livy %{parent_dir}/usr/lib/%{livy_name}
-%define etc_livy %{_sysconfdir}/%{livy_name}
-%define config_livy %{etc_livy}/conf
+%define etc_livy %{parent_dir}%{_sysconfdir}/%{livy_name}
+%define np_etc_livy %{_sysconfdir}/%{livy_name}
+%define config_livy %{np_etc_livy}/conf
+%define conf_dist_livy %{etc_livy}/conf.dist
 %define livy_services server
 %define var_lib_livy /var/lib/%{livy_name}
 %define var_run_livy /var/run/%{livy_name}
@@ -86,13 +88,18 @@ bash %{SOURCE1}
 # Init.d scripts
 %__install -d -m 0755 $RPM_BUILD_ROOT/%{initd_dir}/
 
-bash -x %{SOURCE2} --prefix=$RPM_BUILD_ROOT --build-dir=build --lib-dir=%{lib_livy}
+bash -x %{SOURCE2} --prefix=$RPM_BUILD_ROOT --build-dir=build \
+  --lib-dir=%{lib_livy} --etc-livy=%{etc_livy}
 
 for service in %{livy_services}
 do
   # Install init script
   initd_script=$RPM_BUILD_ROOT/%{initd_dir}/%{livy_name}-${service}
   bash %{SOURCE6} $RPM_SOURCE_DIR/%{livy_name}-${service}.svc rpm $initd_script
+  sed -i \
+    -e 's|/usr/lib/livy|%{lib_livy}|g' \
+    -e 's|/usr/lib/spark|%{parent_dir}/usr/lib/spark|g' \
+    -e 's|/etc/default|%{parent_dir}/etc/default|g' "$initd_script"
 done
 
 %preun
@@ -103,6 +110,9 @@ for service in %{livy_services}; do
   fi
   chkconfig --del %{livy_name}-${service}
 done
+if [ "$1" = 0 ]; then
+  %{alternatives_cmd} --remove %{livy_name}-conf %{conf_dist_livy} || :
+fi
 
 %pre
 getent group livy >/dev/null || groupadd -r livy
@@ -110,7 +120,8 @@ getent passwd livy >/dev/null || useradd -c "Livy" -s /sbin/nologin -g livy -r -
 
 %post
 install --owner livy --group livy --directory --mode=0755 %{var_log_livy}
-%{alternatives_cmd} --install %{config_livy} %{livy_name}-conf %{config_livy}.dist 30
+install --directory --mode=0755 %{np_etc_livy}
+%{alternatives_cmd} --install %{config_livy} %{livy_name}-conf %{conf_dist_livy} 30
 for service in %{livy_services}; do
   chkconfig --add %{livy_name}-${service}
 done
@@ -122,11 +133,10 @@ for service in %{livy_services}; do
   fi
 done
 
-%{alternatives_cmd} --remove %{livy_name}-conf %{config_livy}.dist
-
 %files
 %defattr(-,root,root)
-%config(noreplace) %{config_livy}.dist
+%config(noreplace) %{conf_dist_livy}
+%dir %{np_etc_livy}
 %{lib_livy}
 %attr(0755,livy,livy) %{var_lib_livy}
 %attr(0755,livy,livy) %{var_run_livy}

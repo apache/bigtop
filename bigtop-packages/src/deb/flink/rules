@@ -29,15 +29,44 @@ override_dh_auto_build:
 	bash debian/do-component-build
 
 
-.PHONY: jobmanager
-.PHONY: taskmanager
+.PHONY: jobmanager taskmanager override_dh_auto_build override_dh_auto_install override_dh_installinit override_dh_strip_nondeterminism
 jobmanager taskmanager:
-	bash debian/init.d.tmpl debian/flink-$@.svc deb debian/flink-$@.init
+	bash debian/init.d.tmpl debian/flink-$@.svc deb debian/flink@BIGTOP_PKG_SUFFIX@-$@.init
+	# Preserve paths already prefixed by the shared init template.
+	sed -E -i \
+	  -e 's#(^|[^[:alnum:]_/.+-])/usr/lib/flink#\1@BIGTOP_LIB_DIR@/flink#g' \
+	  -e 's#(^|[^[:alnum:]_/.+-])/var/lib/flink#\1@BIGTOP_PARENT_DIR@/var/lib/flink#g' \
+	  -e 's#(^|[^[:alnum:]_/.+-])/etc/default#\1@BIGTOP_ETC_DEFAULT@#g' \
+	  debian/flink@BIGTOP_PKG_SUFFIX@-$@.init
+	install -D -m 0755 debian/flink@BIGTOP_PKG_SUFFIX@-$@.init \
+	  debian/flink@BIGTOP_PKG_SUFFIX@-$@/etc/init.d/flink-$@
 
 override_dh_auto_install: jobmanager taskmanager
 	bash -x debian/install_flink.sh \
-	--build-dir=`pwd`/flink-dist/target/flink-${FLINK_VERSION}-bin/flink-${FLINK_VERSION} \
-	--source-dir=debian \
-	--prefix=debian/tmp
+	  --prefix=debian/tmp \
+	  --source-dir=debian \
+	  --build-dir=$(CURDIR)/flink-dist/target/flink-${FLINK_VERSION}-bin/flink-${FLINK_VERSION} \
+	  --lib-dir=@BIGTOP_LIB_DIR@/flink \
+	  --bin-dir=@BIGTOP_BIN_DIR@ \
+	  --lib-hadoop=@BIGTOP_LIB_DIR@/hadoop \
+	  --etc-flink=@BIGTOP_PARENT_DIR@/etc/flink
+
+override_dh_installinit:
+	set -e; for svc in jobmanager taskmanager; do \
+	  dh_installinit -pflink@BIGTOP_PKG_SUFFIX@-$$svc --name=flink-$$svc; \
+	done
+
+override_dh_installdeb:
+	# Configuration outside the global /etc needs explicit conffile metadata.
+	set -e; if [ -n "@BIGTOP_PARENT_DIR@" ]; then \
+	  for pkg in $$(dh_listpackages); do \
+	    if [ -d debian/$$pkg@BIGTOP_PARENT_DIR@/etc ]; then \
+	      find debian/$$pkg@BIGTOP_PARENT_DIR@/etc -type f \
+	        -printf '@BIGTOP_PARENT_DIR@/etc/%P\n' > debian/$$pkg.conffiles; \
+	      LC_ALL=C sort -o debian/$$pkg.conffiles debian/$$pkg.conffiles; \
+	    fi; \
+	  done; \
+	fi
+	dh_installdeb
 
 override_dh_strip_nondeterminism:

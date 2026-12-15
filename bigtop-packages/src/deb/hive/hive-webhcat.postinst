@@ -18,8 +18,11 @@ set -e
 
 case "$1" in
     configure)
+        mkdir -p /etc/hive-webhcat
+        chown hive:hive /etc/hive-webhcat
+        chmod 0775 /etc/hive-webhcat
         # Install config alternatives
-        update-alternatives  --install /etc/hive-webhcat/conf hive-webhcat-conf /etc/hive-webhcat/conf.dist 30
+        update-alternatives --install /etc/hive-webhcat/conf hive-webhcat-conf @BIGTOP_PARENT_DIR@/etc/hive-webhcat/conf.dist 30
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)

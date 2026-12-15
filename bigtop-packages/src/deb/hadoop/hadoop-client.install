@@ -1,1 +1,1 @@
-/usr/lib/hadoop/client
+@BIGTOP_LIB_DIR@/hadoop/client

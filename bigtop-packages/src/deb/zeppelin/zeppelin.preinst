@@ -38,9 +38,10 @@ case "$1" in
                 adduser \
                   --system \
                   --ingroup zeppelin \
-                  --home /var/lib/zeppelin \
+                  --home @BIGTOP_PARENT_DIR@/var/lib/zeppelin \
+                  --no-create-home \
                   --gecos "Zeppelin" \
-                  --shell /bin/false \
+                  --shell /usr/sbin/nologin \
                   zeppelin >/dev/null
         fi
     ;;

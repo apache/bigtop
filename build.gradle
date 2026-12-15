@@ -98,6 +98,7 @@ rat {
           (* matches package name) */
        "bigtop-packages/src/deb/*/*.dirs",
        "bigtop-packages/src/deb/*/dirs",
+       "bigtop-packages/src/deb/*/clean",
        "bigtop-packages/src/deb/*/*.install",
        "bigtop-packages/src/deb/*/*.include",
        "bigtop-packages/src/deb/**/include-binaries",

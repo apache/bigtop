@@ -1,0 +1,2 @@
+debian/flink@BIGTOP_PKG_SUFFIX@-*.init
+debian/*.conffiles

@@ -1,0 +1,2 @@
+debian/solr@BIGTOP_PKG_SUFFIX@-server.solr-server.init
+debian/solr@BIGTOP_PKG_SUFFIX@.conffiles

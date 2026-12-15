@@ -1,5 +1,5 @@
-/etc/livy
-/usr/lib/livy
-/var/lib/livy
-/var/log/livy
-/var/run/livy
+@BIGTOP_PARENT_DIR_REL@etc/livy/conf.dist
+@BIGTOP_PARENT_DIR_REL@usr/lib/livy
+var/lib/livy
+var/log/livy
+var/run/livy

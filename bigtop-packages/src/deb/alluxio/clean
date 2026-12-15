@@ -1,0 +1,2 @@
+debian/alluxio@BIGTOP_PKG_SUFFIX@.alluxio-*.init
+debian/alluxio@BIGTOP_PKG_SUFFIX@.conffiles

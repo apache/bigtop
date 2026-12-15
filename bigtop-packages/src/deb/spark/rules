@@ -22,9 +22,7 @@ export DH_VERBOSE=1
 # This has to be exported to make some magic below work.
 export DH_OPTIONS
 
-lib_spark=/usr/lib/spark
-lib_hadoop_client=/usr/lib/hadoop/client
-lib_hadoop_yarn=/usr/lib/hadoop-yarn/
+lib_spark=@BIGTOP_LIB_DIR@/spark
 
 %:
 	dh $@
@@ -32,24 +30,63 @@ lib_hadoop_yarn=/usr/lib/hadoop-yarn/
 override_dh_auto_build:
 	bash debian/do-component-build
 
-svcs=spark-master spark-worker spark-history-server spark-thriftserver
+svcs=master worker history-server thriftserver
+init_scripts=$(addprefix debian/spark@BIGTOP_PKG_SUFFIX@-,$(addsuffix .init,$(svcs)))
 
-$(svcs): debian/init.d.tmpl
-	bash $< debian/$@.svc deb debian/$@.init
-	touch $@
+debian/spark@BIGTOP_PKG_SUFFIX@-%.init: debian/init.d.tmpl debian/spark-%.svc
+	bash $< debian/spark-$*.svc deb $@
+	sed -i \
+	  -e 's|/usr/lib/spark|$(lib_spark)|g' \
+	  -e 's|/etc/default|@BIGTOP_ETC_DEFAULT@|g' \
+	  -e 's|/var/lib/spark|@BIGTOP_PARENT_DIR@/var/lib/spark|g' $@
 
-override_dh_auto_install: $(svcs)
+override_dh_auto_install: $(init_scripts)
 	bash -x debian/install_spark.sh \
-	--build-dir=`pwd` \
-	--doc-dir=/usr/share/doc/spark \
+	--build-dir=$(CURDIR) \
+	--doc-dir=@BIGTOP_DOC_DIR@/spark \
+	--lib-dir=$(lib_spark) \
+	--var-dir=@BIGTOP_PARENT_DIR@/var/lib/spark \
+	--bin-dir=@BIGTOP_BIN_DIR@ \
+	--man-dir=@BIGTOP_MAN_DIR@ \
+	--etc-default=@BIGTOP_ETC_DEFAULT@ \
+	--etc-spark=@BIGTOP_PARENT_DIR@/etc/spark \
 	--source-dir=debian \
 	--prefix=debian/tmp
+	# Shared sources are copied after token rendering; fix the staged defaults.
+	sed -i \
+	  -e 's|/usr/lib/spark|$(lib_spark)|g' \
+	  -e 's|/usr/lib/hadoop|@BIGTOP_LIB_DIR@/hadoop|g' \
+	  -e 's|hadoop classpath|@BIGTOP_BIN_DIR@/hadoop classpath|g' \
+	  debian/tmp@BIGTOP_PARENT_DIR@/etc/spark/conf.dist/spark-env.sh
+	rm -f debian/tmp$(lib_spark)/jars/hadoop-*.jar
 
 override_dh_install:
 	dh_install
-	# BIGTOP-2588 drop datanucleus jars from spark-core
-	rm -Rf debian/spark-core/usr/lib/spark/jars/datanucleus*
+	# Keep the Python, R and DataNucleus payloads in their own packages.
+	rm -f debian/spark@BIGTOP_PKG_SUFFIX@-core$(lib_spark)/bin/pyspark \
+	  debian/spark@BIGTOP_PKG_SUFFIX@-core$(lib_spark)/bin/sparkR \
+	  debian/spark@BIGTOP_PKG_SUFFIX@-core$(lib_spark)/jars/datanucleus-*.jar
 
-	rm -f debian/tmp/${lib_spark}/jars/hadoop-*.jar
+override_dh_installinit:
+	# --name looks for package.service.init rather than package.init.
+	set -e; for svc in $(svcs); do \
+	  ln -sf spark@BIGTOP_PKG_SUFFIX@-$$svc.init \
+	    debian/spark@BIGTOP_PKG_SUFFIX@-$$svc.spark-$$svc.init; \
+	  dh_installinit -pspark@BIGTOP_PKG_SUFFIX@-$$svc --name=spark-$$svc; \
+	done
 
+override_dh_installdeb:
+	# Configuration outside the global /etc needs explicit conffile metadata.
+	set -e; if [ -n "@BIGTOP_PARENT_DIR@" ]; then \
+	  for pkg in $$(dh_listpackages); do \
+	    if [ -d debian/$$pkg@BIGTOP_PARENT_DIR@/etc ]; then \
+	      find debian/$$pkg@BIGTOP_PARENT_DIR@/etc -type f \
+	        -printf '@BIGTOP_PARENT_DIR@/etc/%P\n' > debian/$$pkg.conffiles; \
+	      LC_ALL=C sort -o debian/$$pkg.conffiles debian/$$pkg.conffiles; \
+	    fi; \
+	  done; \
+	fi
+	dh_installdeb
+
+# Preserve upstream jars without repacking them.
 override_dh_strip_nondeterminism:

@@ -29,10 +29,46 @@ export DH_OPTIONS
 override_dh_auto_build:
 	env FULL_VERSION=${KAFKA_BASE_VERSION} bash debian/do-component-build
 
+.PHONY: override_dh_auto_build override_dh_auto_install override_dh_installinit override_dh_strip_nondeterminism
+# The installer reads build/ archives and config/ beneath the source root.
 override_dh_auto_install:
 	env FULL_VERSION=${KAFKA_BASE_VERSION} bash -x debian/install_kafka.sh \
-	  --build-dir=./ \
+	  --build-dir=$(CURDIR) \
 	  --source-dir=debian \
-	  --prefix=debian/kafka
-	mkdir -p debian/kafka-server/etc/init.d/
-	bash debian/init.d.tmpl debian/kafka-server.svc deb debian/kafka-server/etc/init.d/kafka-server
+	  --prefix=debian/kafka@BIGTOP_PKG_SUFFIX@ \
+	  --doc-dir=@BIGTOP_DOC_DIR@/kafka \
+	  --lib-dir=@BIGTOP_LIB_DIR@/kafka \
+	  --var-dir=@BIGTOP_PARENT_DIR@/var/lib/kafka \
+	  --bin-dir=@BIGTOP_BIN_DIR@ \
+	  --man-dir=@BIGTOP_MAN_DIR@ \
+	  --conf-dist-dir=@BIGTOP_PARENT_DIR@/etc/kafka/conf.dist \
+	  --etc-default=@BIGTOP_ETC_DEFAULT@ \
+	  --lib-zookeeper-dir=@BIGTOP_LIB_DIR@/zookeeper \
+	  --examples-dir=@BIGTOP_DOC_DIR@/kafka/examples
+	bash debian/init.d.tmpl debian/kafka-server.svc deb debian/kafka@BIGTOP_PKG_SUFFIX@-server.init
+	# Preserve paths already prefixed by the shared init template.
+	sed -E -i \
+	  -e 's#(^|[^[:alnum:]_/.+-])/usr/lib/kafka#\1@BIGTOP_LIB_DIR@/kafka#g' \
+	  -e 's#(^|[^[:alnum:]_/.+-])/var/lib/kafka#\1@BIGTOP_PARENT_DIR@/var/lib/kafka#g' \
+	  -e 's#(^|[^[:alnum:]_/.+-])/etc/default#\1@BIGTOP_ETC_DEFAULT@#g' \
+	  debian/kafka@BIGTOP_PKG_SUFFIX@-server.init
+	install -D -m 0755 debian/kafka@BIGTOP_PKG_SUFFIX@-server.init \
+	  debian/kafka@BIGTOP_PKG_SUFFIX@-server/etc/init.d/kafka-server
+
+override_dh_installinit:
+	dh_installinit -pkafka@BIGTOP_PKG_SUFFIX@-server --name=kafka-server
+
+override_dh_installdeb:
+	# Configuration outside the global /etc needs explicit conffile metadata.
+	set -e; if [ -n "@BIGTOP_PARENT_DIR@" ]; then \
+	  for pkg in $$(dh_listpackages); do \
+	    if [ -d debian/$$pkg@BIGTOP_PARENT_DIR@/etc ]; then \
+	      find debian/$$pkg@BIGTOP_PARENT_DIR@/etc -type f \
+	        -printf '@BIGTOP_PARENT_DIR@/etc/%P\n' > debian/$$pkg.conffiles; \
+	      LC_ALL=C sort -o debian/$$pkg.conffiles debian/$$pkg.conffiles; \
+	    fi; \
+	  done; \
+	fi
+	dh_installdeb
+
+override_dh_strip_nondeterminism:

@@ -23,14 +23,6 @@ export DH_VERBOSE=1
 # This has to be exported to make some magic below work.
 export DH_OPTIONS
 
-phoenix_pkg_name=phoenix
-zookeeper_home=/usr/lib/zookeeper
-hadoop_home=/usr/lib/hadoop
-hadoop_mapreduce_home=/usr/lib/hadoop-mapreduce
-hadoop_hdfs_home=/usr/lib/hadoop-hdfs
-hadoop_yarn_home=/usr/lib/hadoop-yarn
-hbase_home=/usr/lib/hbase
-
 %:
 	dh $@
 
@@ -41,7 +33,27 @@ override_dh_auto_build:
 
 override_dh_auto_install:
 	bash -x debian/install_phoenix.sh \
-	  --build-dir=${CURDIR}/build     \
+	  --build-dir=build \
+	  --doc-dir=@BIGTOP_DOC_DIR@/phoenix \
+	  --lib-dir=@BIGTOP_LIB_DIR@/phoenix \
+	  --bin-dir=@BIGTOP_LIB_DIR@/phoenix/bin \
+	  --etc-phoenix=@BIGTOP_PARENT_DIR@/etc/phoenix \
+	  --conf-dir=@BIGTOP_PARENT_DIR@/etc/phoenix/conf.dist \
+	  --man-dir=@BIGTOP_MAN_DIR@/man1 \
+	  --var-dir=@BIGTOP_PARENT_DIR@/var \
 	  --prefix=debian/tmp
+
+override_dh_installdeb:
+	# Configuration outside the global /etc needs explicit conffile metadata.
+	set -e; if [ -n "@BIGTOP_PARENT_DIR@" ]; then \
+	  for pkg in $$(dh_listpackages); do \
+	    if [ -d debian/$$pkg@BIGTOP_PARENT_DIR@/etc ]; then \
+	      find debian/$$pkg@BIGTOP_PARENT_DIR@/etc -type f \
+	        -printf '@BIGTOP_PARENT_DIR@/etc/%P\n' > debian/$$pkg.conffiles; \
+	      LC_ALL=C sort -o debian/$$pkg.conffiles debian/$$pkg.conffiles; \
+	    fi; \
+	  done; \
+	fi
+	dh_installdeb
 
 override_dh_strip_nondeterminism:

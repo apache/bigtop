@@ -20,7 +20,8 @@ set -e
 
 case "$1" in
     configure)
-        update-alternatives --install /etc/phoenix/conf phoenix-conf /etc/phoenix/conf.dist 30
+        mkdir -p /etc/phoenix
+        update-alternatives --install /etc/phoenix/conf phoenix-conf @BIGTOP_PARENT_DIR@/etc/phoenix/conf.dist 30
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)

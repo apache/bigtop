@@ -20,6 +20,8 @@ import optparse
 import copy
 import os
 import re
+import shutil
+import subprocess
 import sys
 import errno
 from params import stack_root
@@ -32,7 +34,8 @@ lib_root = "usr/lib"
 vconf_name = "conf.dist"
 packages = ("hadoop", "hbase", "hive", "hive-hcatalog",
             "kafka", "spark", "tez", "livy",
-            "zookeeper", "zeppelin", "flink", "solr", "ranger-admin", "ranger-usersync", "ranger-tagsync")
+            "zookeeper", "zeppelin", "flink", "solr", "ranger-admin", "ranger-kms",
+            "ranger-usersync", "ranger-tagsync")
 ''' conf link
 /usr/bigtop/3.2.0/usr/lib/${pname}/conf -> /etc/${pname}/conf -> /etc/alternatives/${pname}-conf -> /usr/bigtop/3.2.0/etc/${pname}/conf.dist.0
 '''
@@ -83,15 +86,16 @@ def chkPath(pname, sver, cver, method):
     '''
     e.g. /usr/bigtop/3.2.0/etc/zookeeper/conf.dist.0
     '''
-    confpath = os.path.join(root, sver, vconfroot, pname, vconf_name)
-    if cver:
-        confpath = os.path.join(root, sver, vconfroot, pname, vconf_name + '.' + cver)
-    if method == "create" and os.path.exists(confpath):
-        print(confpath+" exist already")
-        sys.exit(1)
-    if method == "set" and not os.path.exists(confpath):
-        print(confpath+" does not exist")
-        sys.exit(1)
+    for confmapkey in confmap:
+        confpath = os.path.join(root, sver, vconfroot, confmapkey, vconf_name)
+        if cver:
+            confpath += '.' + cver
+        if method == "create" and os.path.exists(confpath):
+            print(confpath+" exist already")
+            sys.exit(1)
+        if method == "set" and not os.path.exists(confpath):
+            print(confpath+" does not exist")
+            sys.exit(1)
     return True
 
 
@@ -158,6 +162,9 @@ def setConfDir(pname, sver, cver):
     e.g. /usr/bigtop/3.2.0/usr/lib/zookeeper/conf -> /etc/zookeeper/conf -> /usr/bigtop/3.2.0/etc/zookeeper/conf.dist.0
     '''
     check(sver, pname, cver, "set")
+    alternatives = shutil.which('update-alternatives') or shutil.which('alternatives')
+    if not alternatives:
+        raise RuntimeError("Neither update-alternatives nor alternatives was found in PATH")
     for confmapkey, confmapval in confmap.items():
         # e.g. /usr/bigtop/3.2.0/etc/zookeeper/conf.dist.0
         path = os.path.join(root, sver, vconfroot, confmapkey, vconf_name)
@@ -169,21 +176,15 @@ def setConfDir(pname, sver, cver):
         if os.path.exists(confdir) and not os.path.islink(confdir):
             raise Exception("Expected confdir %s to be a symlink." % confdir)
 
-        if os.path.islink(confdir) and not os.path.exists(confdir):
+        conf_link = '/etc/{0}/conf'.format(confmapkey)
+        alternative_name = confmapkey.replace('/', '-') + '-conf'
+        subprocess.run([alternatives, '--install', conf_link, alternative_name, path, '30'], check=True)
+        subprocess.run([alternatives, '--set', alternative_name, path], check=True)
+        if os.path.islink(confdir):
             os.remove(confdir)
-
-        if os.path.exists(confdir):
-            if path == os.readlink(confdir):
-                return
-            else:
-                os.remove(confdir)
-
-        os.symlink('/etc/{0}/conf'.format(pname), confdir)
-        print(confdir + " -> " + '/etc/{0}/conf'.format(pname))
-        print('alternatives --install /etc/{0}/conf {0}-conf {1} 30'.format(pname, path))
-        os.system('alternatives --install /etc/{0}/conf {0}-conf {1} 30'.format(pname, path))
-        os.system('alternatives --set {0}-conf {1}'.format(pname, path))
-        print('/etc/{0}/conf'.format(pname) + " -> " + path)
+        os.symlink(conf_link, confdir)
+        print(confdir + " -> " + conf_link)
+        print(conf_link + " -> " + path)
 
 
 # Start of main
@@ -204,6 +205,8 @@ confmap = {options.pname: "conf"}
 if options.pname == "hive-hcatalog":
     confmap = {"hive-hcatalog": "etc/hcatalog",
                "hive-webhcat": "etc/webhcat"}
+elif options.pname in ("ranger-admin", "ranger-kms", "ranger-usersync", "ranger-tagsync"):
+    confmap = {options.pname.replace('ranger-', 'ranger/'): "conf"}
 
 
 

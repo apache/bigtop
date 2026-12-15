@@ -18,8 +18,11 @@
 set -e
 
 case "$1" in
-    remove|upgrade|deconfigure)
-      update-alternatives --remove flink-conf /etc/flink/conf.dist || :
+    remove)
+        update-alternatives --remove flink-conf @BIGTOP_PARENT_DIR@/etc/flink/conf.dist || :
+    ;;
+
+    upgrade|deconfigure)
     ;;
 
     failed-upgrade)

@@ -34,11 +34,11 @@ set -e
 
 
 case "$1" in
-    remove|upgrade|deconfigure)
-      update-alternatives --remove hive-webhcat-conf /etc/hive-webhcat/conf.dist || :
+    remove)
+      update-alternatives --remove hive-webhcat-conf @BIGTOP_PARENT_DIR@/etc/hive-webhcat/conf.dist || :
     ;;
 
-    failed-upgrade)
+    upgrade|deconfigure|failed-upgrade)
     ;;
 
     *)

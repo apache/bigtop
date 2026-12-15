@@ -1,3 +1,6 @@
-/etc/phoenix/conf.dist
-/usr/lib/phoenix
-/usr/share/doc/phoenix
+@BIGTOP_PARENT_DIR_REL@etc/phoenix/conf.dist
+@BIGTOP_PARENT_DIR_REL@usr/lib/phoenix
+@BIGTOP_PARENT_DIR_REL@usr/share/doc/phoenix
+@BIGTOP_PARENT_DIR_REL@usr/share/man/man1
+@BIGTOP_PARENT_DIR_REL@var/lib/phoenix
+@BIGTOP_PARENT_DIR_REL@var/log/phoenix

@@ -1,0 +1,2 @@
+debian/hbase@BIGTOP_PKG_SUFFIX@-*.init
+debian/*.conffiles

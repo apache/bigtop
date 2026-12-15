@@ -17,13 +17,13 @@ Source: zeppelin
 Section: misc
 Priority: extra
 Maintainer: Bigtop <dev@bigtop.apache.org>
-Build-Depends: debhelper (>= 7.0.50~)
+Build-Depends: debhelper (>= 9)
 Standards-Version: 3.9.4
 Homepage: http://zeppelin.apache.org/
 
-Package: zeppelin
+Package: zeppelin@BIGTOP_PKG_SUFFIX@
 Architecture: all
-Depends: adduser, bigtop-utils (>= 0.8), hadoop-client, spark-core (>= 1.5), spark-python (>= 1.5)
+Depends: ${misc:Depends}, adduser, bigtop-utils (>= 0.8), hadoop@BIGTOP_PKG_SUFFIX@-client, spark@BIGTOP_PKG_SUFFIX@-core (>= 1.5), spark@BIGTOP_PKG_SUFFIX@-python (>= 1.5), lsb-base, procps
 Description: Web-based notebook for data analysts
  Zeppelin is a web-based notebook that enables interactive data analytics with
  multiple data analytics projects including Apache Flink, Apache Spark,

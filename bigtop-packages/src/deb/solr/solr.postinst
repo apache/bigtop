@@ -19,8 +19,9 @@ set -e
 case "$1" in
     configure)
         # Install config alternatives
-        update-alternatives --install /etc/solr/conf solr-conf /etc/solr/conf.dist 30
-	chown solr:solr /var/log/solr /var/lib/solr /var/run/solr
+        mkdir -p /etc/solr @BIGTOP_PARENT_DIR@/var/lib/solr /var/log/solr /var/run/solr
+        update-alternatives --install /etc/solr/conf solr-conf @BIGTOP_PARENT_DIR@/etc/solr/conf.dist 30
+        chown solr:solr /var/log/solr @BIGTOP_PARENT_DIR@/var/lib/solr /var/run/solr
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)

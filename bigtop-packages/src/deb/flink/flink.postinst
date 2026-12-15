@@ -20,9 +20,12 @@ set -e
 case "$1" in
     configure)
         # Install config alternatives
-        update-alternatives  --install /etc/flink/conf flink-conf /etc/flink/conf.dist 30
-        chown -R flink:flink /var/log/flink
-        chmod -R a+rw /var/log/flink-cli
+        mkdir -p /etc/flink @BIGTOP_PARENT_DIR@/var/lib/flink /var/log/flink /var/log/flink-cli /var/run/flink
+        update-alternatives --install /etc/flink/conf flink-conf @BIGTOP_PARENT_DIR@/etc/flink/conf.dist 30
+        chown flink:flink /etc/flink
+        chown -R flink:flink @BIGTOP_PARENT_DIR@/var/lib/flink /var/log/flink /var/log/flink-cli /var/run/flink
+        chmod 0755 /etc/flink @BIGTOP_PARENT_DIR@/var/lib/flink /var/log/flink /var/run/flink
+        chmod 0767 /var/log/flink-cli
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)

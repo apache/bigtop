@@ -34,6 +34,6 @@ override_dh_auto_install:
     --build-dir=. \
     --prefix=debian/tmp \
     --bin-dir=usr/lib/bigtop-groovy/bin \
-    --version=%{bigtop_groovy_version} \
+    --version=${BIGTOP_GROOVY_VERSION} \
     --lib-dir=usr/lib/bigtop-groovy/lib \
     --conf-dir=usr/lib/bigtop-groovy/conf

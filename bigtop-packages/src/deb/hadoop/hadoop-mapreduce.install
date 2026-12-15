@@ -1,10 +1,10 @@
 /etc/security/limits.d/mapreduce.conf
-/etc/hadoop/conf.empty/mapred-site.xml
-/etc/hadoop/conf.empty/mapred-env.sh
-/etc/hadoop/conf.empty/mapred-queues.xml.template
-/usr/lib/hadoop-mapreduce
-/usr/lib/hadoop/libexec/mapred-config.sh
-/usr/bin/mapred
-/var/lib/hadoop-mapreduce
+@BIGTOP_PARENT_DIR@/etc/hadoop/conf.empty/mapred-site.xml
+@BIGTOP_PARENT_DIR@/etc/hadoop/conf.empty/mapred-env.sh
+@BIGTOP_PARENT_DIR@/etc/hadoop/conf.empty/mapred-queues.xml.template
+@BIGTOP_LIB_DIR@/hadoop-mapreduce
+@BIGTOP_LIB_DIR@/hadoop/libexec/mapred-config.sh
+@BIGTOP_BIN_DIR@/mapred
+@BIGTOP_PARENT_DIR@/var/lib/hadoop-mapreduce
 /var/log/hadoop-mapreduce
 /run/hadoop-mapreduce

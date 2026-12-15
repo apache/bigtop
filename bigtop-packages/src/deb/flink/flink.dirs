@@ -1,5 +1,2 @@
-/usr/lib/flink
-/usr/lib/flink/lib
-/usr/lib/flink/bin
-/usr/lib/flink/log
-/usr/bin
+etc/flink
+@BIGTOP_PARENT_DIR_REL@var/lib/flink

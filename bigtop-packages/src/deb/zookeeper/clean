@@ -1,0 +1,2 @@
+debian/zookeeper@BIGTOP_PKG_SUFFIX@-rest.zookeeper-rest.init
+debian/*.conffiles

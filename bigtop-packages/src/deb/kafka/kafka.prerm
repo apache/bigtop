@@ -18,8 +18,10 @@
 set -e
 
 case "$1" in
-    remove|upgrade|deconfigure)
-        update-alternatives --remove kafka-conf /etc/kafka/conf.dist || :
+    remove)
+        update-alternatives --remove kafka-conf @BIGTOP_PARENT_DIR@/etc/kafka/conf.dist || :
+    ;;
+    upgrade|deconfigure)
     ;;
     failed-upgrade)
     ;;

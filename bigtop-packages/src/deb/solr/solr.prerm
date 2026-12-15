@@ -17,11 +17,11 @@
 set -e
 
 case "$1" in
-    remove|upgrade|deconfigure)
-      update-alternatives --remove solr-conf /etc/solr/conf.dist || :
+    remove)
+      update-alternatives --remove solr-conf @BIGTOP_PARENT_DIR@/etc/solr/conf.dist || :
     ;;
 
-    failed-upgrade)
+    upgrade|deconfigure|failed-upgrade)
     ;;
 
     *)

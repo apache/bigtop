@@ -17,15 +17,14 @@
 
 # postinst script for tez
 
-tez_pkg_name=tez
-
 set -e
 
 case "$1" in
     configure)
         # Install config alternatives
         chown -R tez:tez /var/log/tez
-        update-alternatives  --install /etc/${tez_pkg_name}/conf ${tez_pkg_name}-conf /etc/${tez_pkg_name}/conf.dist 30
+        mkdir -p /etc/tez
+        update-alternatives --install /etc/tez/conf tez-conf @BIGTOP_PARENT_DIR@/etc/tez/conf.dist 30
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)

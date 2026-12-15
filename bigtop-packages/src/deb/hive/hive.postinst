@@ -21,19 +21,22 @@ set -e
 
 case "$1" in
     configure)
+        mkdir -p /etc/hive
+        chown hive:hive /etc/hive
+        chmod 0755 /etc/hive
         chown hive:hive -R /var/run/hive /var/log/hive
-	chown hive:hive -R /var/lib/hive
+        chown hive:hive -R @BIGTOP_PARENT_DIR@/var/lib/hive
+        chmod 0755 @BIGTOP_PARENT_DIR@/var/lib/hive /var/run/hive /var/log/hive
         # Install config alternatives
-        update-alternatives  --install /etc/hive/conf hive-conf /etc/hive/conf.dist 30
+        update-alternatives --install /etc/hive/conf hive-conf @BIGTOP_PARENT_DIR@/etc/hive/conf.dist 30
 
         # Ensure sticky bit on metastore dir - debian likes this to be done in postinst rather than the package
-        chmod 1777 /var/lib/hive/metastore
-	chown hive:hive -R /var/lib/hive
-        if [ "$2" ]; then
-          old_metastore="/var/lib/hive/metastore/\${user.name}_db"
-          new_metastore="/var/lib/hive/metastore/metastore_db"
-          if [ -d $old_metastore ]; then
-            mv $old_metastore $new_metastore || echo "Failed to automatically rename old metastore. Make sure to resolve this before running Hive."
+        chmod 1777 @BIGTOP_PARENT_DIR@/var/lib/hive/metastore
+        if [ -n "${2:-}" ]; then
+          old_metastore="@BIGTOP_PARENT_DIR@/var/lib/hive/metastore/\${user.name}_db"
+          new_metastore="@BIGTOP_PARENT_DIR@/var/lib/hive/metastore/metastore_db"
+          if [ -d "$old_metastore" ]; then
+            mv "$old_metastore" "$new_metastore" || echo "Failed to automatically rename old metastore. Make sure to resolve this before running Hive."
           fi
         fi
     ;;

@@ -1,7 +1,6 @@
-/etc/flink
-/usr/lib/flink
-/usr/lib/flink/lib
-/usr/lib/flink/bin
-/usr/bin
-/var/log/flink
-/var/log/flink-cli
+@BIGTOP_PARENT_DIR_REL@etc/flink/conf.dist
+@BIGTOP_PARENT_DIR_REL@usr/lib/flink
+@BIGTOP_PARENT_DIR_REL@usr/bin/flink
+var/log/flink
+var/log/flink-cli
+var/run/flink

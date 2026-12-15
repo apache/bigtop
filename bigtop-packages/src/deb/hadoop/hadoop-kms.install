@@ -1,5 +1,5 @@
-/etc/hadoop/conf.empty/kms-acls.xml
-/etc/hadoop/conf.empty/kms-env.sh
-/etc/hadoop/conf.empty/kms-log4j.properties
-/etc/hadoop/conf.empty/kms-site.xml
-/var/lib/hadoop-kms
+@BIGTOP_PARENT_DIR@/etc/hadoop/conf.empty/kms-acls.xml
+@BIGTOP_PARENT_DIR@/etc/hadoop/conf.empty/kms-env.sh
+@BIGTOP_PARENT_DIR@/etc/hadoop/conf.empty/kms-log4j.properties
+@BIGTOP_PARENT_DIR@/etc/hadoop/conf.empty/kms-site.xml
+@BIGTOP_PARENT_DIR@/var/lib/hadoop-kms

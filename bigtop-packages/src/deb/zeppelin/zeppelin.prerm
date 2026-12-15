@@ -17,11 +17,11 @@
 set -e
 
 case "$1" in
-    remove|upgrade|deconfigure)
-      update-alternatives --remove zeppelin-conf /etc/zeppelin/conf.dist || :
+    remove)
+      update-alternatives --remove zeppelin-conf @BIGTOP_PARENT_DIR@/etc/zeppelin/conf.dist || :
     ;;
 
-    failed-upgrade)
+    upgrade|deconfigure|failed-upgrade)
     ;;
 
     *)

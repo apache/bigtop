@@ -1,1 +1,1 @@
-/usr/lib/libhdfspp.*
+@BIGTOP_LIB_DIR@/libhdfspp.*

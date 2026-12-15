@@ -1,5 +1,6 @@
-/usr/lib/hbase
-/usr/bin/hbase
-/etc/hbase
-/etc/security/limits.d/hbase.nofiles.conf
-/etc/default/hbase
+@BIGTOP_PARENT_DIR_REL@usr/lib/hbase
+@BIGTOP_PARENT_DIR_REL@usr/bin/hbase
+@BIGTOP_PARENT_DIR_REL@usr/share/man/man1/hbase.1
+@BIGTOP_PARENT_DIR_REL@etc/hbase
+etc/security/limits.d/hbase.nofiles.conf
+@BIGTOP_PARENT_DIR_REL@etc/default/hbase

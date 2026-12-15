@@ -28,13 +28,30 @@ export DH_OPTIONS
 override_dh_auto_build:
 	bash debian/do-component-build
 
-svcs=livy
-
-$(svcs): debian/init.d.tmpl
-	bash $< debian/$@-server.svc deb debian/$@.init
-	touch $@
-
-override_dh_auto_install: $(svcs)
+override_dh_auto_install:
 	bash -x debian/install_livy.sh \
-	--build-dir=build \
-	--prefix=debian/tmp
+	  --build-dir=build \
+	  --lib-dir=@BIGTOP_LIB_DIR@/livy \
+	  --etc-livy=@BIGTOP_PARENT_DIR@/etc/livy \
+	  --prefix=debian/tmp
+	bash debian/init.d.tmpl debian/livy-server.svc deb debian/livy@BIGTOP_PKG_SUFFIX@.livy-server.init
+	sed -i \
+	  -e 's|/usr/lib/livy|@BIGTOP_LIB_DIR@/livy|g' \
+	  -e 's|/usr/lib/spark|@BIGTOP_LIB_DIR@/spark|g' \
+	  -e 's|/etc/default|@BIGTOP_ETC_DEFAULT@|g' \
+	  debian/livy@BIGTOP_PKG_SUFFIX@.livy-server.init
+
+override_dh_installinit:
+	dh_installinit -plivy@BIGTOP_PKG_SUFFIX@ --name=livy-server
+
+override_dh_installdeb:
+	# debhelper only discovers conffiles automatically below the global /etc.
+	set -e; if [ -n "@BIGTOP_PARENT_DIR@" ]; then \
+	  find debian/livy@BIGTOP_PKG_SUFFIX@@BIGTOP_PARENT_DIR@/etc -type f \
+	    -printf '@BIGTOP_PARENT_DIR@/etc/%P\n' > debian/livy@BIGTOP_PKG_SUFFIX@.conffiles; \
+	  LC_ALL=C sort -o debian/livy@BIGTOP_PKG_SUFFIX@.conffiles \
+	    debian/livy@BIGTOP_PKG_SUFFIX@.conffiles; \
+	fi
+	dh_installdeb
+
+override_dh_strip_nondeterminism:

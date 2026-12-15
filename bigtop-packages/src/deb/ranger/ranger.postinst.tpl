@@ -21,8 +21,10 @@ set -e
 
 case "$1" in
 	configure)
-                update-alternatives --install /etc/ranger/@component_name@/conf ranger-@component_name@-conf @etc_ranger@/@component_name@/conf.dist 30
-		chown ranger:ranger -R /var/run/ranger /var/log/ranger @var_lib_ranger@
+		mkdir -p /etc/ranger/@component_name@ /var/run/ranger /var/log/ranger @BIGTOP_PARENT_DIR@/var/lib/ranger
+		update-alternatives --install /etc/ranger/@component_name@/conf ranger-@component_name@-conf @BIGTOP_PARENT_DIR@/etc/ranger/@component_name@/conf.dist 30
+		chown ranger:ranger /etc/ranger/@component_name@
+		chown ranger:ranger /var/run/ranger /var/log/ranger @BIGTOP_PARENT_DIR@/var/lib/ranger
 	;;
 
 	abort-upgrade|abort-remove|abort-deconfigure)

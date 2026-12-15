@@ -15,7 +15,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# preinst script for hive
+# preinst script for phoenix
 #
 # see: dh_installdeb(1)
 
@@ -29,9 +29,10 @@ case "$1" in
                 adduser \
                   --system \
                   --ingroup phoenix \
-                  --home /var/lib/phoenix \
+                  --home @BIGTOP_PARENT_DIR@/var/lib/phoenix \
+                  --no-create-home \
                   --gecos "Phoenix User" \
-                  --shell /bin/false \
+                  --shell /usr/sbin/nologin \
                   phoenix >/dev/null
         fi
     ;;

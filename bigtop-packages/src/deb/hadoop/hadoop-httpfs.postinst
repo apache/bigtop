@@ -22,7 +22,8 @@ set -e
 case "$1" in
     configure)
         mkdir -p /var/log/hadoop-httpfs /var/run/hadoop-httpfs || :
-        chown httpfs:httpfs /var/run/hadoop-httpfs /var/log/hadoop-httpfs /var/lib/hadoop-httpfs
+        chown httpfs:httpfs /var/run/hadoop-httpfs /var/log/hadoop-httpfs @BIGTOP_PARENT_DIR@/var/lib/hadoop-httpfs
+        chmod 0775 /var/run/hadoop-httpfs /var/log/hadoop-httpfs @BIGTOP_PARENT_DIR@/var/lib/hadoop-httpfs
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)

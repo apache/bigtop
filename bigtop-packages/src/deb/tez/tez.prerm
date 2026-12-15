@@ -19,16 +19,14 @@
 #
 # see: dh_installdeb(1)
 
-tez_pkg_name=tez
-
 set -e
 
 case "$1" in
-    remove|upgrade|deconfigure)
-      update-alternatives --remove ${tez_pkg_name}-conf /etc/${tez_pkg_name}/conf.dist || :
+    remove)
+      update-alternatives --remove tez-conf @BIGTOP_PARENT_DIR@/etc/tez/conf.dist || :
     ;;
 
-    failed-upgrade)
+    upgrade|deconfigure|failed-upgrade)
     ;;
 
     *)

@@ -1,3 +1,6 @@
-/etc/alluxio/conf.dist
-/usr/lib/alluxio
-/usr/bin/alluxio
+@BIGTOP_PARENT_DIR_REL@etc/alluxio/conf.dist
+@BIGTOP_PARENT_DIR_REL@usr/lib/alluxio
+@BIGTOP_PARENT_DIR_REL@usr/bin/alluxio
+@BIGTOP_PARENT_DIR_REL@usr/share/alluxio
+var/run/alluxio
+var/log/alluxio

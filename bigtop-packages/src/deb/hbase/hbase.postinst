@@ -21,8 +21,9 @@ set -e
 
 case "$1" in
 	configure)
-                update-alternatives --install /etc/hbase/conf hbase-conf /etc/hbase/conf.dist 30
-		chown hbase:hbase -R /var/run/hbase /var/log/hbase /var/lib/hbase
+		mkdir -p /etc/hbase
+		update-alternatives --install /etc/hbase/conf hbase-conf @BIGTOP_PARENT_DIR@/etc/hbase/conf.dist 30
+		chown hbase:hbase -R /var/run/hbase /var/log/hbase @BIGTOP_PARENT_DIR@/var/lib/hbase
 	;;
 
 	abort-upgrade|abort-remove|abort-deconfigure)

@@ -136,6 +136,7 @@ bigtop {
       name    = 'zookeeper'
       pkg     = name
       rpm_pkg_suffix = "_" + bigtop.base_version.replace(".", "_")
+      deb_pkg_suffix = "-" + bigtop.base_version.replace(".", "-")
       version {
         base  = '3.8.4'
         pkg   = base
@@ -155,6 +156,7 @@ bigtop {
     'hadoop' {
       name    = 'hadoop'
       rpm_pkg_suffix = "_" + bigtop.base_version.replace(".", "_")
+      deb_pkg_suffix = "-" + bigtop.base_version.replace(".", "-")
       relNotes = 'Apache Hadoop'
       version { base = '3.4.3'; pkg = base; release = 1 }
       tarball { destination = "${name}-${version.base}.tar.gz"
@@ -167,6 +169,7 @@ bigtop {
     'hbase' {
       name    = 'hbase'
       rpm_pkg_suffix = "_" + bigtop.base_version.replace(".", "_")
+      deb_pkg_suffix = "-" + bigtop.base_version.replace(".", "-")
       relNotes = 'Apache HBase'
       version { base = '2.6.5'; pkg = base; release = 1 }
       tarball { destination = "${name}-${version.base}.tar.gz"
@@ -180,6 +183,7 @@ bigtop {
     'hive' {
       name    = 'hive'
       rpm_pkg_suffix = "_" + bigtop.base_version.replace(".", "_")
+      deb_pkg_suffix = "-" + bigtop.base_version.replace(".", "-")
       relNotes = 'Apache Hive'
       version { base = '4.0.1'; pkg = base; release = 1 }
       tarball { destination = "apache-${name}-${version.base}-src.tar.gz"
@@ -192,6 +196,7 @@ bigtop {
     'tez' {
       name    = 'tez'
       rpm_pkg_suffix = "_" + bigtop.base_version.replace(".", "_")
+      deb_pkg_suffix = "-" + bigtop.base_version.replace(".", "-")
       relNotes = 'Apache TEZ'
       version { base = '0.10.5'; pkg = base; release = 1 }
       tarball { destination = "apache-${name}-${version.base}-src.tar.gz"
@@ -204,6 +209,7 @@ bigtop {
     'solr' {
       name    = 'solr'
       rpm_pkg_suffix = "_" + bigtop.base_version.replace(".", "_")
+      deb_pkg_suffix = "-" + bigtop.base_version.replace(".", "-")
       relNotes = 'Apache Solr'
       version { base = '8.11.4'; pkg = base; release = 1 }
       tarball { destination = "$name-${version.base}-src.tgz"
@@ -216,6 +222,7 @@ bigtop {
       name    = 'spark'
       pkg     = 'spark'
       rpm_pkg_suffix = "_" + bigtop.base_version.replace(".", "_")
+      deb_pkg_suffix = "-" + bigtop.base_version.replace(".", "-")
       relNotes = 'Apache Spark'
       /*
        * Remember to fetch the new LICENSE-binary and licenses-binary files
@@ -233,6 +240,7 @@ bigtop {
     'flink' {
       name    = 'flink'
       rpm_pkg_suffix = "_" + bigtop.base_version.replace(".", "_")
+      deb_pkg_suffix = "-" + bigtop.base_version.replace(".", "-")
       relNotes = 'Apache Flink'
       version { base = '1.20.1'; pkg = base; release = 1 }
       tarball { destination = "$name-${version.base}.tar.gz"
@@ -246,6 +254,8 @@ bigtop {
 
     'phoenix' {
       name    = 'phoenix'
+      rpm_pkg_suffix = "_" + bigtop.base_version.replace(".", "_")
+      deb_pkg_suffix = "-" + bigtop.base_version.replace(".", "-")
       relNotes = 'Apache Phoenix: A SQL skin over HBase'
       version { base = "5.3.0"; pkg = base; release = 1 }
       tarball { destination = "$name-${version.base}-src.tar.gz"
@@ -276,7 +286,6 @@ bigtop {
       relNotes = "Service package for Apache Bigtop information to use Ambari"
       version { base = bigtop.version; pkg = base-"-SNAPSHOT"; release = 1 }
       tarball { destination = "bigtop-select-${version.base}.tar.gz" }
-      packaging = 'rpm'
     }
     'bigtop-jsvc' {
       name    = "bigtop-jsvc"
@@ -292,6 +301,7 @@ bigtop {
       name    = "alluxio"
       pkg     = "alluxio"
       rpm_pkg_suffix = "_" + bigtop.base_version.replace(".", "_")
+      deb_pkg_suffix = "-" + bigtop.base_version.replace(".", "-")
       relNotes = "Alluxio: a memory-centric distributed file system"
       version { base = '2.9.6'; pkg = base; release = 1 }
       tarball { destination = "$name-${version.base}.tar.gz"
@@ -303,6 +313,7 @@ bigtop {
     'kafka' {
       name    = 'kafka'
       rpm_pkg_suffix = "_" + bigtop.base_version.replace(".", "_")
+      deb_pkg_suffix = "-" + bigtop.base_version.replace(".", "-")
       relNotes = 'Apache Kafka'
       version { base = '3.4.1'; pkg = base; release = 1 }
       tarball { destination = "$name-${version.base}.tar.gz"
@@ -314,6 +325,7 @@ bigtop {
     'zeppelin' {
       name    = 'zeppelin'
       rpm_pkg_suffix = "_" + bigtop.base_version.replace(".", "_")
+      deb_pkg_suffix = "-" + bigtop.base_version.replace(".", "-")
       relNotes = 'Apache Zeppelin'
       version { base = '0.11.2'; pkg = base; release = 1 }
       tarball { source      = "$name-${version.base}.tgz"
@@ -326,6 +338,7 @@ bigtop {
     'livy' {
       name    = 'livy'
       rpm_pkg_suffix = "_" + bigtop.base_version.replace(".", "_")
+      deb_pkg_suffix = "-" + bigtop.base_version.replace(".", "-")
       relNotes = 'Apache Livy'
       version { base = '0.9.0'; pkg = base; release = 1 }
       tarball { destination = "${name}-${version.base}.zip"
@@ -338,6 +351,7 @@ bigtop {
     'ranger' {
       name    = 'ranger'
       rpm_pkg_suffix = "_" + bigtop.base_version.replace(".", "_")
+      deb_pkg_suffix = "-" + bigtop.base_version.replace(".", "-")
       relNotes = 'Apache Ranger'
       version { base = '2.8.0'; pkg = base; release = 1 }
       tarball { destination = "release-$name-${version.base}.tar.gz"

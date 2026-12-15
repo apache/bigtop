@@ -38,9 +38,10 @@ case "$1" in
                 adduser \
                   --system \
                   --ingroup flink \
-                  --home /var/lib/flink \
+                  --home @BIGTOP_LIB_DIR@/flink \
+                  --no-create-home \
                   --gecos "Flink" \
-                  --shell /bin/false \
+                  --shell /usr/sbin/nologin \
                   flink >/dev/null
         fi
     ;;

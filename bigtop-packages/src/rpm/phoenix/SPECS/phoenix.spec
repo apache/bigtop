@@ -12,21 +12,22 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-%define phoenix_home /usr/lib/%{name}
+%define phoenix_name phoenix
+%define phoenix_pkg_name %{phoenix_name}%{pkg_name_suffix}
+
+%define phoenix_home %{parent_dir}/usr/lib/%{phoenix_name}
 %define bin_phoenix %{phoenix_home}/bin
 %define lib_phoenix %{phoenix_home}/lib
 %define examples_phoenix %{phoenix_home}/examples
-%define etc_phoenix_conf %{_sysconfdir}/%{name}/conf
-%define etc_phoenix_conf_dist %{etc_phoenix_conf}.dist
-%define var_lib_phoenix /var/lib/%{name}
-%define var_log_phoenix /var/log/%{name}
-%define man_dir %{_mandir}
-%define zookeeper_home /usr/lib/zookeeper
-%define hadoop_home /usr/lib/hadoop
-%define hadoop_mapreduce_home /usr/lib/hadoop-mapreduce
-%define hadoop_yarn_home /usr/lib/hadoop-yarn
-%define hadoop_hdfs_home /usr/lib/hadoop-hdfs
-%define hbase_home /usr/lib/hbase
+%define etc_phoenix %{parent_dir}/etc/%{phoenix_name}
+%define np_etc_phoenix /etc/%{phoenix_name}
+%define etc_phoenix_conf %{np_etc_phoenix}/conf
+%define etc_phoenix_conf_dist %{etc_phoenix}/conf.dist
+%define var_dir %{parent_dir}/var
+%define var_lib_phoenix %{var_dir}/lib/%{phoenix_name}
+%define var_log_phoenix %{var_dir}/log/%{phoenix_name}
+%define man_dir %{parent_dir}%{_mandir}/man1
+%define doc_dir %{parent_dir}%{_docdir}
 #BIGTOP_PATCH_FILES
 
 %if  %{?suse_version:1}0
@@ -46,7 +47,7 @@
     /usr/lib/rpm/brp-compress ; \
     %{nil}
 
-%define doc_phoenix %{_docdir}/%{name}
+%define doc_phoenix %{doc_dir}/%{phoenix_name}
 %define alternatives_cmd update-alternatives
 
 %else
@@ -68,12 +69,12 @@
     %{nil}
 %endif
 
-%define doc_phoenix %{_docdir}/%{name}-%{phoenix_version}
+%define doc_phoenix %{doc_dir}/%{phoenix_name}-%{phoenix_version}
 %define alternatives_cmd alternatives
 
 %endif
 
-Name: phoenix
+Name: %{phoenix_pkg_name}
 Version: %{phoenix_version}
 Release: %{phoenix_release}
 Summary: Phoenix is a SQL skin over HBase and client-embedded JDBC driver.
@@ -81,7 +82,7 @@ URL: http://phoenix.apache.org
 Group: Development/Libraries
 Buildroot: %{_topdir}/INSTALL/%{name}-%{version}
 License: ASL 2.0
-Source0: %{name}-%{phoenix_base_version}-src.tar.gz
+Source0: %{phoenix_name}-%{phoenix_base_version}-src.tar.gz
 Source1: do-component-build
 Source2: install_phoenix.sh
 Source3: bigtop.bom
@@ -104,7 +105,7 @@ tens of millions of rows. Applications interact with Phoenix through a
 standard JDBC interface; all the usual interfaces are supported.
 
 %prep
-%setup -n %{name}-%{phoenix_base_version}
+%setup -n %{phoenix_name}-%{phoenix_base_version}
 #BIGTOP_PATCH_COMMANDS
 
 %build
@@ -115,6 +116,12 @@ bash %{SOURCE1}
 bash %{SOURCE2} \
   --build-dir=build \
   --doc-dir=%{doc_phoenix} \
+  --lib-dir=%{phoenix_home} \
+  --bin-dir=%{bin_phoenix} \
+  --etc-phoenix=%{etc_phoenix} \
+  --conf-dir=%{etc_phoenix_conf_dist} \
+  --man-dir=%{man_dir} \
+  --var-dir=%{var_dir} \
   --prefix=$RPM_BUILD_ROOT
 
 %pre
@@ -122,12 +129,13 @@ getent group phoenix >/dev/null || groupadd -r phoenix
 getent passwd phoenix >/dev/null || useradd -c "Phoenix" -s /sbin/nologin -g phoenix -r -d %{var_lib_phoenix} phoenix 2> /dev/null || :
 
 %post
-%{alternatives_cmd} --install %{etc_phoenix_conf} %{name}-conf %{etc_phoenix_conf_dist} 30
+mkdir -p %{np_etc_phoenix}
+%{alternatives_cmd} --install %{etc_phoenix_conf} %{phoenix_name}-conf %{etc_phoenix_conf_dist} 30
 
 
 %preun
 if [ "$1" = 0 ]; then
-  %{alternatives_cmd} --remove %{name}-conf %{etc_phoenix_conf_dist} || :
+  %{alternatives_cmd} --remove %{phoenix_name}-conf %{etc_phoenix_conf_dist} || :
 fi
 
 
@@ -137,8 +145,13 @@ fi
 %files 
 %defattr(-,root,root,755)
 %doc %{doc_phoenix}
+%dir %{phoenix_home}
 %{phoenix_home}/phoenix-*.jar
 %{bin_phoenix}
 %{lib_phoenix}
 %{examples_phoenix}
+%dir %{etc_phoenix}
 %config(noreplace) %{etc_phoenix_conf_dist}
+%dir %{var_lib_phoenix}
+%dir %{var_log_phoenix}
+%dir %{man_dir}

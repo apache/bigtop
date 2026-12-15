@@ -20,9 +20,11 @@ Build-Depends: debhelper (>= 9)
 Standards-Version: 3.9.4
 Homepage: http://tez.apache.org/
 
-Package: tez
+Package: tez@BIGTOP_PKG_SUFFIX@
 Architecture: all
-Depends: hadoop-hdfs (>= 2.4.1), bigtop-utils
+Depends: adduser, hadoop@BIGTOP_PKG_SUFFIX@, hadoop@BIGTOP_PKG_SUFFIX@-hdfs (>= 2.4.1),
+ hadoop@BIGTOP_PKG_SUFFIX@-yarn, hadoop@BIGTOP_PKG_SUFFIX@-mapreduce,
+ bigtop-utils (>= 0.7), ${misc:Depends}
 Description: Framework for building complex DAG of tasks.
  The Apache Tez project is aimed at building an application framework
  which allows for a complex directed-acyclic-graph of tasks for

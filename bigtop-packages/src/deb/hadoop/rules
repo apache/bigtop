@@ -31,6 +31,9 @@ hadoop_version=${HADOOP_BASE_VERSION}
 ifeq (${DEB_BUILD_ARCH},amd64)
   native_dir=Linux-amd64-64
 endif
+ifeq (${DEB_BUILD_ARCH},arm64)
+  native_dir=Linux-aarch64-64
+endif
 ifeq (${DEB_BUILD_ARCH},i386)
   native_dir=Linux-i386-32
 endif
@@ -44,12 +47,19 @@ hadoop_svcs=hdfs-namenode hdfs-secondarynamenode hdfs-datanode hdfs-zkfc hdfs-jo
             mapreduce-historyserver httpfs kms
 
 $(hadoop_svcs): debian/init.d.tmpl
-	bash $< debian/hadoop-$@.svc deb debian/hadoop-$@.init
-	cp debian/$(firstword $(subst -, ,$@)).default debian/tmp/etc/default/hadoop-$@
-	echo /etc/default/hadoop-$@ >> debian/hadoop-$@.install
+	bash $< debian/hadoop-$@.svc deb debian/hadoop@BIGTOP_PKG_SUFFIX@-$@.init
+	sed -i -e 's|/usr/lib/hadoop|@BIGTOP_LIB_DIR@/hadoop|g' \
+	  -e 's|/var/lib/hadoop-|@BIGTOP_PARENT_DIR@/var/lib/hadoop-|g' \
+	  -e 's|/etc/default|@BIGTOP_ETC_DEFAULT@|g' debian/hadoop@BIGTOP_PKG_SUFFIX@-$@.init
+	install -D -m 0755 debian/hadoop@BIGTOP_PKG_SUFFIX@-$@.init debian/tmp/etc/init.d/hadoop-$@
+	mkdir -p debian/tmp@BIGTOP_ETC_DEFAULT@
+	cp debian/$(firstword $(subst -, ,$@)).default debian/tmp@BIGTOP_ETC_DEFAULT@/hadoop-$@
+	sed -i -e 's|/var/lib/hadoop-|@BIGTOP_PARENT_DIR@/var/lib/hadoop-|g' debian/tmp@BIGTOP_ETC_DEFAULT@/hadoop-$@
+	echo @BIGTOP_ETC_DEFAULT@/hadoop-$@ >> debian/hadoop@BIGTOP_PKG_SUFFIX@-$@.install
+	echo /etc/init.d/hadoop-$@ >> debian/hadoop@BIGTOP_PKG_SUFFIX@-$@.install
 	# FIXME: workaround for BIGTOP-105
-	[ -f debian/hadoop-$@.postinst ] || cp debian/hadoop.daemon.postinst.tpl debian/hadoop-$@.postinst
-	sed -i -e "s|@HADOOP_DAEMON@|$@|" debian/hadoop-$@.postinst
+	[ -f debian/hadoop@BIGTOP_PKG_SUFFIX@-$@.postinst ] || cp debian/hadoop.daemon.postinst.tpl debian/hadoop@BIGTOP_PKG_SUFFIX@-$@.postinst
+	sed -i -e "s|@HADOOP_DAEMON@|$@|" debian/hadoop@BIGTOP_PKG_SUFFIX@-$@.postinst
 
 override_dh_auto_install:
 	env HADOOP_VERSION=${hadoop_version} \
@@ -57,33 +67,71 @@ override_dh_auto_install:
 	  --prefix=debian/tmp/ \
 	  --distro-dir=debian \
 	  --build-dir=${CURDIR}/build \
-	  --system-lib-dir=/usr/lib/ \
-	  --system-include-dir=/usr/include \
-	  --doc-dir=/usr/share/doc/hadoop-doc \
-	  --man-dir=/usr/share/man
+	  --doc-dir=@BIGTOP_DOC_DIR@/hadoop-doc \
+	  --man-dir=@BIGTOP_MAN_DIR@ \
+	  --bin-dir=@BIGTOP_BIN_DIR@ \
+	  --etc-default=@BIGTOP_ETC_DEFAULT@ \
+	  --hadoop-dir=@BIGTOP_LIB_DIR@/hadoop \
+	  --hdfs-dir=@BIGTOP_LIB_DIR@/hadoop-hdfs \
+	  --yarn-dir=@BIGTOP_LIB_DIR@/hadoop-yarn \
+	  --mapreduce-dir=@BIGTOP_LIB_DIR@/hadoop-mapreduce \
+	  --var-hdfs=@BIGTOP_PARENT_DIR@/var/lib/hadoop-hdfs \
+	  --var-yarn=@BIGTOP_PARENT_DIR@/var/lib/hadoop-yarn \
+	  --var-mapreduce=@BIGTOP_PARENT_DIR@/var/lib/hadoop-mapreduce \
+	  --var-httpfs=@BIGTOP_PARENT_DIR@/var/lib/hadoop-httpfs \
+	  --var-kms=@BIGTOP_PARENT_DIR@/var/lib/hadoop-kms \
+	  --system-include-dir=@BIGTOP_INCLUDE_DIR@ \
+	  --system-lib-dir=@BIGTOP_LIB_DIR@ \
+	  --etc-hadoop=@BIGTOP_PARENT_DIR@/etc/hadoop
 	# Forcing Zookeeper dependency to be on the packaged jar
-	ln -sf /usr/lib/zookeeper/zookeeper.jar debian/tmp/usr/lib/hadoop/lib/zookeeper-[[:digit:]]*.jar
-	ln -sf /usr/lib/zookeeper/zookeeper-jute.jar debian/tmp/usr/lib/hadoop/lib/zookeeper-jute-[[:digit:]]*.jar
+	ln -sf @BIGTOP_LIB_DIR@/zookeeper/zookeeper.jar debian/tmp@BIGTOP_LIB_DIR@/hadoop/lib/zookeeper-[[:digit:]]*.jar
+	ln -sf @BIGTOP_LIB_DIR@/zookeeper/zookeeper-jute.jar debian/tmp@BIGTOP_LIB_DIR@/hadoop/lib/zookeeper-jute-[[:digit:]]*.jar
 	# Workaround for BIGTOP-583
-	rm -f debian/tmp/usr/lib/hadoop-*/lib/slf4j-log4j12-*.jar
-	# FIXME: BIGTOP-463
-	# mkdir -p debian/tmp/etc/default
+	rm -f debian/tmp@BIGTOP_LIB_DIR@/hadoop-*/lib/slf4j-log4j12-*.jar
+	# The common layout script also supplies fallback component homes.
+	sed -i -e 's|/usr/lib/hadoop|@BIGTOP_LIB_DIR@/hadoop|g' debian/tmp@BIGTOP_LIB_DIR@/hadoop/libexec/hadoop-layout.sh
+	mkdir -p debian/tmp@BIGTOP_ETC_DEFAULT@
 	# Refactored from install-arch
-	cp debian/hadoop-fuse.default debian/tmp/etc/default/hadoop-fuse
+	cp debian/hadoop-fuse.default debian/tmp@BIGTOP_ETC_DEFAULT@/hadoop-fuse
 	mkdir -p debian/tmp/etc/security/limits.d
 	cp debian/hdfs.conf debian/yarn.conf debian/mapreduce.conf debian/tmp/etc/security/limits.d
 
 override_dh_install: $(hadoop_svcs)
 	dh_install
 	# Drop misc fuse_dfs directories
-	rm -Rf debian/hadoop/usr/lib/hadoop/bin/fuse_dfs
-	rm -Rf debian/hadoop/usr/lib/hadoop/contrib/fuse-dfs
-	rm -Rf debian/hadoop/usr/lib/hadoop/hdfs/contrib/fuse-dfs
+	rm -Rf debian/hadoop@BIGTOP_PKG_SUFFIX@@BIGTOP_LIB_DIR@/hadoop/bin/fuse_dfs
+	rm -Rf debian/hadoop@BIGTOP_PKG_SUFFIX@@BIGTOP_LIB_DIR@/hadoop/contrib/fuse-dfs
+	rm -Rf debian/hadoop@BIGTOP_PKG_SUFFIX@@BIGTOP_LIB_DIR@/hadoop/hdfs/contrib/fuse-dfs
+
+override_dh_installinit:
+	# Service names stay unprefixed; dh_install has already installed the scripts.
+	set -e; for service in $(hadoop_svcs); do \
+	  dh_installinit -phadoop@BIGTOP_PKG_SUFFIX@-$$service --name=hadoop-$$service --only-scripts; \
+	done
+
+override_dh_installman:
+	# dh_installman normally writes to /usr/share/man inside each package.
+	dh_installman -phadoop@BIGTOP_PKG_SUFFIX@ --tmpdir=debian/hadoop@BIGTOP_PKG_SUFFIX@@BIGTOP_PARENT_DIR@
+	dh_installman -phadoop@BIGTOP_PKG_SUFFIX@-hdfs-fuse --tmpdir=debian/hadoop@BIGTOP_PKG_SUFFIX@-hdfs-fuse@BIGTOP_PARENT_DIR@
+
+override_dh_installdeb:
+	# Configuration outside the global /etc needs explicit conffile metadata.
+	set -e; if [ -n "@BIGTOP_PARENT_DIR@" ]; then \
+	  for pkg in $$(dh_listpackages); do \
+	    if [ -d debian/$$pkg@BIGTOP_PARENT_DIR@/etc ]; then \
+	      find debian/$$pkg@BIGTOP_PARENT_DIR@/etc -type f \
+	        -printf '@BIGTOP_PARENT_DIR@/etc/%P\n' > debian/$$pkg.conffiles; \
+	      LC_ALL=C sort -o debian/$$pkg.conffiles debian/$$pkg.conffiles; \
+	    fi; \
+	  done; \
+	fi
+	dh_installdeb
 
 override_dh_strip:
 	dh_strip --no-automatic-dbgsym
 
 override_dh_shlibdeps:
-	dh_shlibdeps --dpkg-shlibdeps-params=--ignore-missing-info
+	dh_shlibdeps -l$(CURDIR)/debian/libhdfs0@BIGTOP_PKG_SUFFIX@@BIGTOP_LIB_DIR@ \
+	  --dpkg-shlibdeps-params=--ignore-missing-info
 
 override_dh_strip_nondeterminism:

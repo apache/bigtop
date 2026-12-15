@@ -21,8 +21,8 @@ Build-Depends: debhelper (>= 9)
 Standards-Version: 3.9.4
 Homepage: https://livy.incubator.apache.org/
 
-Package: livy
+Package: livy@BIGTOP_PKG_SUFFIX@
 Architecture: all
-Depends: bigtop-utils (>= 0.7), adduser
+Depends: ${misc:Depends}, bigtop-utils (>= 0.7), adduser, lsb-base, procps
 Description: Livy is an open source REST interface for interacting with Apache Spark from anywhere.
              It supports executing snippets of code or programs in a Spark context that runs locally or in Apache Hadoop YARN.

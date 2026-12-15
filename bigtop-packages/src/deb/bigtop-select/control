@@ -1,10 +1,9 @@
-#!/bin/bash
 # Licensed to the Apache Software Foundation (ASF) under one or more
-# contributor license agreements.  See the NOTICE file distributed with
+# contributor license agreements. See the NOTICE file distributed with
 # this work for additional information regarding copyright ownership.
 # The ASF licenses this file to You under the Apache License, Version 2.0
 # (the "License"); you may not use this file except in compliance with
-# the License.  You may obtain a copy of the License at
+# the License. You may obtain a copy of the License at
 #
 #     http://www.apache.org/licenses/LICENSE-2.0
 #
@@ -13,13 +12,17 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+Source: bigtop-select
+Section: misc
+Priority: optional
+Maintainer: Bigtop <dev@bigtop.apache.org>
+Build-Depends: debhelper (>= 12)
+Standards-Version: 4.6.0
+Homepage: https://bigtop.apache.org/
 
-set -e
-if [ -x "/etc/init.d/solr-server" ]; then
-	update-rc.d solr-server defaults >/dev/null
-	if [ -x "`which invoke-rc.d 2>/dev/null`" ]; then
-		invoke-rc.d solr-server start || :
-	else
-		/etc/init.d/solr-server start || :
-	fi
-fi
+Package: bigtop-select
+Architecture: all
+Depends: bash, python3, ${misc:Depends}
+Description: Stack and configuration selectors for Apache Bigtop
+ Select installed Bigtop component versions and configuration directories
+ for use with Apache Ambari.

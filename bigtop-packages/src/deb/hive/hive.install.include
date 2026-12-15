@@ -1,9 +1,6 @@
-etc/hive
-usr/bin/hive
-usr/bin/beeline
-usr/bin/hiveserver2
-usr/lib/hive/bin
-usr/lib/hive/conf
-usr/lib/hive/scripts
-usr/share/man/man1/hive.1.gz
-usr/share/doc/hive
+@BIGTOP_PARENT_DIR_REL@etc/hive/conf.dist
+@BIGTOP_PARENT_DIR_REL@usr/bin/hive
+@BIGTOP_PARENT_DIR_REL@usr/bin/beeline
+@BIGTOP_PARENT_DIR_REL@usr/bin/hiveserver2
+@BIGTOP_PARENT_DIR_REL@usr/share/man/man1/hive.1.gz
+@BIGTOP_PARENT_DIR_REL@usr/share/doc/hive

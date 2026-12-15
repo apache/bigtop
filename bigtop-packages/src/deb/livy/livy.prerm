@@ -17,11 +17,11 @@
 set -e
 
 case "$1" in
-    remove|upgrade|deconfigure)
-      update-alternatives --remove livy-conf /etc/livy/conf.dist || :
+    remove)
+      update-alternatives --remove livy-conf @BIGTOP_PARENT_DIR@/etc/livy/conf.dist || :
     ;;
 
-    failed-upgrade)
+    upgrade|deconfigure|failed-upgrade)
     ;;
 
     *)

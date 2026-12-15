@@ -34,11 +34,11 @@ set -e
 
 
 case "$1" in
-    remove|upgrade|deconfigure)
-      update-alternatives --remove hive-hcatalog-conf /etc/hive-hcatalog/conf.dist || :
+    remove)
+      update-alternatives --remove hive-hcatalog-conf @BIGTOP_PARENT_DIR@/etc/hive-hcatalog/conf.dist || :
     ;;
 
-    failed-upgrade)
+    upgrade|deconfigure|failed-upgrade)
     ;;
 
     *)

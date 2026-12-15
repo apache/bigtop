@@ -38,7 +38,8 @@ case "$1" in
                 adduser \
                   --system \
                   --ingroup ranger \
-                  --home @var_lib_ranger@ \
+                  --home @BIGTOP_PARENT_DIR@/var/lib/ranger \
+                  --no-create-home \
                   --gecos "Ranger User" \
                   --shell /bin/bash \
                   ranger >/dev/null

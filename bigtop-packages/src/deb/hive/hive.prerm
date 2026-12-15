@@ -22,11 +22,11 @@
 set -e
 
 case "$1" in
-    remove|upgrade|deconfigure)
-      update-alternatives --remove hive-conf /etc/hive/conf.dist || :
+    remove)
+      update-alternatives --remove hive-conf @BIGTOP_PARENT_DIR@/etc/hive/conf.dist || :
     ;;
 
-    failed-upgrade)
+    upgrade|deconfigure|failed-upgrade)
     ;;
 
     *)

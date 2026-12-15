@@ -1,1 +1,1 @@
-/usr/include/hdfspp
+@BIGTOP_INCLUDE_DIR@/hdfspp

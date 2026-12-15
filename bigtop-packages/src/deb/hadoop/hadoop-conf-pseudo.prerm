@@ -34,11 +34,11 @@ set -e
 
 
 case "$1" in
-    remove|upgrade|deconfigure)
-        update-alternatives --remove hadoop-conf /etc/hadoop/conf.pseudo > /dev/null || :
+    remove|deconfigure)
+        update-alternatives --remove hadoop-conf @BIGTOP_PARENT_DIR@/etc/hadoop/conf.pseudo > /dev/null || :
     ;;
 
-    failed-upgrade)
+    upgrade|failed-upgrade)
     ;;
 
     *)

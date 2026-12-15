@@ -1,2 +1,3 @@
-/var/lib/hive-hcatalog
-/var/log/hive-hcatalog
+etc/hive-hcatalog
+@BIGTOP_PARENT_DIR_REL@var/lib/hive-hcatalog
+var/log/hive-hcatalog

@@ -1,4 +1,4 @@
-/etc/hadoop/conf.empty/httpfs-env.sh
-/etc/hadoop/conf.empty/httpfs-log4j.properties
-/etc/hadoop/conf.empty/httpfs-site.xml
-/var/lib/hadoop-httpfs
+@BIGTOP_PARENT_DIR@/etc/hadoop/conf.empty/httpfs-env.sh
+@BIGTOP_PARENT_DIR@/etc/hadoop/conf.empty/httpfs-log4j.properties
+@BIGTOP_PARENT_DIR@/etc/hadoop/conf.empty/httpfs-site.xml
+@BIGTOP_PARENT_DIR@/var/lib/hadoop-httpfs
