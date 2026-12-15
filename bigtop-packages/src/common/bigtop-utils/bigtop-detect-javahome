@@ -24,6 +24,8 @@
 #   export BIGTOP_JAVA_MAJOR=17 in /etc/default/bigtop-utils
 #
 # If no version is chosen, Java 8 is preferred.
+# If a version is chosen but no JDK of the version is found (and JAVA_HOME is not set),
+# this script prints an error and exits with status 1, terminating the caller.
 # Note that when this script is sourced without arguments, "$@" is the arguments of the caller.
 # Thus only the exact form --java-version=<version> is looked at, and "$@" is never modified.
 
@@ -78,7 +80,7 @@ MISCJAVA_HOME_CANDIDATES=(
 )
 
 case ${BIGTOP_JAVA_MAJOR} in
-  6|7) echo "Java ${BIGTOP_JAVA_MAJOR} is no longer supported. Please upgrade"
+  6|7) echo "Java ${BIGTOP_JAVA_MAJOR} is no longer supported. Please upgrade" >&2
      exit 1
      ;;
   8) JAVA_HOME_CANDIDATES=(${JAVA8_HOME_CANDIDATES[@]} ${OPENJAVA8_HOME_CANDIDATES[@]})
@@ -107,16 +109,20 @@ case ${BIGTOP_JAVA_MAJOR} in
 esac
 
 # attempt to find java
+# BIGTOP_JAVA_SEARCH_ROOT is prepended to each candidate. It is empty by default and
+# meant for testing this script against a fake directory tree.
 if [ -z "${JAVA_HOME}" ]; then
   for candidate_regex in ${JAVA_HOME_CANDIDATES[@]} ; do
-      for candidate in `ls -rvd ${candidate_regex}* 2>/dev/null`; do
+      for candidate in `ls -rvd ${BIGTOP_JAVA_SEARCH_ROOT}${candidate_regex}* 2>/dev/null`; do
         if [ -e ${candidate}/bin/java ]; then
           export JAVA_HOME=${candidate}
           break 2
         fi
       done
   done
+  # Bail out rather than letting the caller run with an unintended version of Java.
   if [ -z "${JAVA_HOME}" -a -n "${BIGTOP_JAVA_MAJOR}" ]; then
-    echo "Unable to find Java ${BIGTOP_JAVA_MAJOR}. Set JAVA_HOME explicitly." >&2
+    echo "Unable to find Java ${BIGTOP_JAVA_MAJOR}. Install it or set JAVA_HOME explicitly." >&2
+    exit 1
   fi
 fi
