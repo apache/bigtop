@@ -1,0 +1,39 @@
+Description: Use buffer sequence helpers with modern Asio buffer types
+ Complete the Boost.Asio migration in patch10 by replacing the removed
+ buffer member iterators in DataNodeConnectionImpl. Keep the existing
+ event counter semantics by counting sequence elements as before.
+Forwarded: no
+
+diff --git a/hadoop-hdfs-project/hadoop-hdfs-native-client/src/main/native/libhdfspp/lib/connection/datanodeconnection.cc b/hadoop-hdfs-project/hadoop-hdfs-native-client/src/main/native/libhdfspp/lib/connection/datanodeconnection.cc
+--- a/hadoop-hdfs-project/hadoop-hdfs-native-client/src/main/native/libhdfspp/lib/connection/datanodeconnection.cc
++++ b/hadoop-hdfs-project/hadoop-hdfs-native-client/src/main/native/libhdfspp/lib/connection/datanodeconnection.cc
+@@ -19,6 +19,7 @@
+ #include "datanodeconnection.h"
+ #include "common/util.h"
+ 
++#include <boost/asio/buffer.hpp>
+ #include <boost/asio/connect.hpp>
+ 
+ namespace hdfs {
+@@ -73,7 +74,9 @@
+ void DataNodeConnectionImpl::async_read_some(const MutableBuffer &buf,
+              std::function<void (const boost::system::error_code & error, std::size_t bytes_transferred) > handler)
+ {
+-  event_handlers_->call("DN_read_req", "", "", buf.end() - buf.begin());
++  event_handlers_->call("DN_read_req", "", "",
++      boost::asio::buffer_sequence_end(buf) -
++      boost::asio::buffer_sequence_begin(buf));
+ 
+   mutex_guard state_lock(state_lock_);
+   conn_->async_read_some(buf, handler);
+@@ -82,7 +85,9 @@
+ void DataNodeConnectionImpl::async_write_some(const ConstBuffer &buf,
+              std::function<void (const boost::system::error_code & error, std::size_t bytes_transferred) > handler)
+ {
+-  event_handlers_->call("DN_write_req", "", "", buf.end() - buf.begin());
++  event_handlers_->call("DN_write_req", "", "",
++      boost::asio::buffer_sequence_end(buf) -
++      boost::asio::buffer_sequence_begin(buf));
+ 
+   mutex_guard state_lock(state_lock_);
+   conn_->async_write_some(buf, handler);

@@ -1,0 +1,12 @@
+Description: Fix native compilation with C23 boolean keywords
+Origin: upstream, https://github.com/apache/commons-daemon/commit/b164686fb33d94508078a1b4ee56dfdcdcc853fa
+--- a/unix/native/jsvc.h
++++ b/unix/native/jsvc.h
+@@ -27,5 +27,5 @@
+-/* Definitions for booleans */
+-#ifdef OS_DARWIN
++/* Use standard booleans where available, including C23 keywords. */
++#if defined(OS_DARWIN) || (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 199901L)
+ #include <stdbool.h>
+ #else
+ typedef enum {

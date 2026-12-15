@@ -49,7 +49,7 @@ export LIVY_HOME=${LIVY_HOME:-/usr/lib/livy}
 export RANGER_URL=${RANGER_URL:-http://localhost:6080}
 export SPARK_HOME=${SPARK_HOME:-/usr/lib/spark}
 export TEZ_HOME=${TEZ_HOME:-/usr/lib/tez}
-export WEBHDFS_URL=${WEBHDFS_URL:-$(hostname):50070/webhdfs/v1}
+export WEBHDFS_URL="${WEBHDFS_URL:-http://$(hdfs getconf -confKey dfs.namenode.http-address)/webhdfs/v1}"
 export ZEPPELIN_HOME=${ZEPPELIN_HOME:-/usr/lib/zeppelin}
 export ZOOKEEPER_HOME=${ZOOKEEPER_HOME:-/usr/lib/zookeeper}
 
@@ -68,9 +68,11 @@ ALL_SMOKE_TASKS=""
 for s in `echo $SMOKE_TESTS | sed -e 's#,# #g'`; do
   ALL_SMOKE_TASKS="$ALL_SMOKE_TASKS bigtop-tests:smoke-tests:$s:test"
 done
-rm -rf /bigtop-home/.gradle
-cd /bigtop-home && ./gradlew clean $ALL_SMOKE_TASKS -Psmoke.tests -Duser.dir=/bigtop-home --info
+#rm -rf /bigtop-home/.gradle
+#result=0
+cd /bigtop-home && ./gradlew clean $ALL_SMOKE_TASKS -Psmoke.tests -Duser.dir=/bigtop-home --info # || result=$?
 # BIGTOP-2244 workaround: clean the top level buildSrc/build with the same
 # permissions as used for smoke-tests execution
 rm -rf buildSrc/build/test-results/binary
-rm -rf /bigtop-home/.gradle
+#rm -rf /bigtop-home/.gradle
+#exit "$result"

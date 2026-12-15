@@ -271,7 +271,6 @@ class bigtop_toolchain::packages {
         "devscripts",
         "build-essential",
         "dh-make",
-        "libfuse2",
         "libjansi-java",
         "libxml2-dev",
         "libxslt1-dev",
@@ -293,7 +292,6 @@ class bigtop_toolchain::packages {
         "libbz2-dev",
         "libreadline-dev",
         "zlib1g",
-        "libapr1",
         "libapr1-dev",
         "libevent-dev",
         "libcurl4-gnutls-dev",
@@ -304,10 +302,12 @@ class bigtop_toolchain::packages {
         "yasm",
         "libuv1-dev"
       ]
-      if ($operatingsystem == 'Ubuntu' and versioncmp($operatingsystemmajrelease, '24.04') >= 0) {
-        $pkgs = concat($_pkgs, ["libtirpc-dev"])
+      if ($operatingsystem == 'Ubuntu' and versioncmp($operatingsystemmajrelease, '26.04') >= 0) {
+        $pkgs = concat($_pkgs, ['libfuse2t64', 'libapr1t64', 'libtirpc-dev'])
+      } elsif ($operatingsystem == 'Ubuntu' and versioncmp($operatingsystemmajrelease, '24.04') >= 0) {
+        $pkgs = concat($_pkgs, ['libfuse2', 'libapr1', 'libtirpc-dev'])
       } else {
-        $pkgs = $_pkgs
+        $pkgs = concat($_pkgs, ['libfuse2', 'libapr1'])
       }
 
       file { '/etc/apt/apt.conf.d/01retries':

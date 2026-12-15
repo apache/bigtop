@@ -21,6 +21,6 @@ COPY bigtop_toolchain PUPPET_MODULES
 
 RUN if [ -f ~/.bash_profile ]; then . ~/.bash_profile; fi && \
     UPDATE_SOURCE && \
-    puppet apply -e "include bigtop_toolchain::installer" || if [ $? -ne 2 ]; then exit 1; fi
+    { puppet apply --detailed-exitcodes -e "include bigtop_toolchain::installer" || [ "$?" -eq 2 ]; }
 COPY . /tmp/bigtop
 RUN cd /tmp/bigtop && ./gradlew && cd && rm -rf /tmp/*

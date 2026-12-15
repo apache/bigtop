@@ -44,6 +44,13 @@ class bigtop_toolchain::python {
   }
 
   if ($architecture in ['aarch64', 'ppc64le']) {
+    # Python 2 uses identifiers that became keywords in GCC 15's default C23 mode.
+    if ($operatingsystem == 'Ubuntu' and versioncmp($operatingsystemmajrelease, '26.04') >= 0) {
+      $python2_build_environment = ['CC=/usr/bin/gcc -std=gnu17']
+    } else {
+      $python2_build_environment = []
+    }
+
     exec { "download_python2.7":
       cwd => "/usr/src",
       command => "/usr/bin/wget https://www.python.org/ftp/python/2.7.18/Python-2.7.18.tgz && /usr/bin/mkdir Python-2.7.18 && /bin/tar -xvzf Python-2.7.18.tgz -C Python-2.7.18 --strip-components=1 && cd Python-2.7.18",
@@ -53,6 +60,7 @@ class bigtop_toolchain::python {
     exec { "install_python2.7":
       cwd => "/usr/src/Python-2.7.18",
       command => "/usr/src/Python-2.7.18/configure --prefix=/usr/local/python2.7.18 && /usr/bin/make -j${processors['cores']} && /usr/bin/make install -j${processors['cores']}",
+      environment => $python2_build_environment,
       require => [Exec["download_python2.7"]],
       timeout => 3000
     }
