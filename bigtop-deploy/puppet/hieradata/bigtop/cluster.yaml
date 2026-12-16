@@ -60,6 +60,14 @@
 # installation.
 #bigtop::jdk_preinstalled: false
 
+# Major versions of JDK to install side by side. Java 8 is used by default.
+# Components requiring newer Java can be configured to use another version
+# listed here, e.g. kafka::server::java_version: 17 . Scripts of the components
+# choose the JDK by BIGTOP_JAVA_MAJOR of /usr/lib/bigtop-utils/bigtop-detect-javahome.
+#bigtop::jdk_versions:
+#  - 8
+#  - 17
+
 # Test-only variable controls if user hdfs' sshkeys should be installed to allow
 # for passwordless login across the cluster. Required by some integration tests
 #hadoop::common_hdfs::testonly_hdfs_sshkeys: "no"
@@ -195,6 +203,7 @@ hadoop::common::tez_jars: "/usr/lib/tez"
 #kafka
 kafka::server::port: "9092"
 kafka::server::zookeeper_connection_string: "%{hiera('bigtop::hadoop_head_node')}:2181"
+#kafka::server::java_version: 17
 
 zeppelin::server::spark_master_url: "yarn"
 zeppelin::server::hiveserver2_url: "jdbc:hive2://%{hiera('hadoop-hive::common::hiveserver2_host')}:%{hiera('hadoop-hive::common::hiveserver2_port')}"

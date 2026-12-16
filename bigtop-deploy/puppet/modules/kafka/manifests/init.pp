@@ -27,6 +27,9 @@ class kafka {
       $bind_addr = undef,
       $port = "9092",
       $zookeeper_connection_string = "localhost:2181",
+      # Major version of Java to run Kafka, e.g. 17. Java 8 is used if undef.
+      # The JDK must be installed by listing it in bigtop::jdk_versions.
+      $java_version = undef,
     ) {
 
     package { 'kafka':
@@ -42,6 +45,20 @@ class kafka {
       require => [ Package['kafka'], Package['kafka-server'] ],
       owner   => 'kafka',
       group   => 'kafka',
+    }
+
+    if ($java_version != undef) {
+      # for the init script of kafka-server
+      bigtop_utils::java_version { 'kafka-server':
+        version => $java_version,
+        require => Package['kafka-server'],
+        notify  => Service['kafka-server'],
+      }
+      # for the wrapper scripts under /usr/bin
+      bigtop_utils::java_version { 'kafka':
+        version => $java_version,
+        require => Package['kafka'],
+      }
     }
 
     service { 'kafka-server':
