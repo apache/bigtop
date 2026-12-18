@@ -61,7 +61,11 @@ class kafka {
       undef   => "/var/lib/kafka/data",
       default => $log_dirs,
     }
-    $meta_properties = "${split($log_dirs_real, ',')[0]}/meta.properties"
+    # Every log directory must contain meta.properties. Checking all of them
+    # makes it possible to format directories added to log_dirs later.
+    $meta_properties_check = $log_dirs_real.split(',').map |$dir| {
+      "/usr/bin/test -f ${strip($dir)}/meta.properties"
+    }.join(' && ')
     $format_opts = $is_controller ? {
       true    => "--standalone",
       default => "",
@@ -97,11 +101,13 @@ class kafka {
     }
 
     # Storage directories must be formatted before starting Kafka in KRaft mode.
+    # --ignore-formatted skips directories already formatted, so that only
+    # newly added ones are formatted.
     exec { 'kafka-storage-format':
-      command => "/bin/bash -c '. /usr/lib/bigtop-utils/bigtop-detect-javahome --java-version=${java_version} && /usr/lib/kafka/bin/kafka-storage.sh format --cluster-id ${cluster_id} --config /etc/kafka/conf/server.properties ${format_opts}'",
+      command => "/bin/bash -c '. /usr/lib/bigtop-utils/bigtop-detect-javahome --java-version=${java_version} && /usr/lib/kafka/bin/kafka-storage.sh format --ignore-formatted --cluster-id ${cluster_id} --config /etc/kafka/conf/server.properties ${format_opts}'",
       user    => 'kafka',
       cwd     => '/tmp',
-      creates => $meta_properties,
+      unless  => "/bin/sh -c '${meta_properties_check}'",
       require => File['/etc/kafka/conf/server.properties'],
       before  => Service['kafka-server'],
     }

@@ -207,6 +207,7 @@ kafka::server::port: "9092"
 # as both broker and controller. The others work as brokers only.
 kafka::server::controller_host: "%{hiera('bigtop::hadoop_head_node')}"
 kafka::server::java_version: 17
+kafka::server::log_dirs: "/var/lib/kafka/data1,/var/lib/kafka/data2"
 
 zeppelin::server::spark_master_url: "yarn"
 zeppelin::server::hiveserver2_url: "jdbc:hive2://%{hiera('hadoop-hive::common::hiveserver2_host')}:%{hiera('hadoop-hive::common::hiveserver2_port')}"

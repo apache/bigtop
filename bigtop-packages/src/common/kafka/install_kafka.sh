@@ -131,9 +131,6 @@ install -d -m 0755 $PREFIX/$VAR_DIR
 install -d -m 0755 $PREFIX/var/log/kafka/
 install -d -m 0755 $PREFIX/var/run/kafka/
 
-# Create the data directory.
-install -d -m 0755 $PREFIX/$VAR_DIR/data
-
 # Unzip binary tarball contents to lib directory.
 for jar in `ls ${BUILD_DIR}/build/kafka*.tgz | grep -v 'site-docs'`; do
     base=`basename $jar`
