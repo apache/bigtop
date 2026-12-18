@@ -41,9 +41,25 @@ class TestKafkaSmoke {
   static final String KAFKA_CONSUMER = KAFKA_HOME + "/bin/kafka-console-consumer.sh"
   static final String TEST_MESSAGE = "Hello Bigtop"
 
+  // Kafka 4.x requires Java 17 or later while the smoke tests run on Java 8
+  // (JAVA_HOME given by bigtop-tests). Run the Kafka scripts with JAVA_HOME of Java 17,
+  // which can be given by KAFKA_JAVA_HOME or is detected by bigtop-detect-javahome.
+  static String JAVA_ENV
+
+  @BeforeClass
+  public static void setUp() {
+    String javaHome = System.getenv("KAFKA_JAVA_HOME")
+    if (!javaHome) {
+      sh.exec("unset JAVA_HOME; . /usr/lib/bigtop-utils/bigtop-detect-javahome --java-version=17; echo \$JAVA_HOME")
+      javaHome = sh.getOut() ? sh.getOut().last().trim() : ""
+    }
+    assertTrue("Unable to find Java 17 for Kafka. Set KAFKA_JAVA_HOME. " + sh.getErr(), javaHome != "")
+    JAVA_ENV = "JAVA_HOME=" + javaHome + " "
+  }
+
   @AfterClass
   public static void deleteKafkaTopics() {
-    sh.exec(KAFKA_TOPICS
+    sh.exec(JAVA_ENV + KAFKA_TOPICS
       + " --bootstrap-server localhost:9092"
       + " --delete --topic test"
     );
@@ -52,14 +68,14 @@ class TestKafkaSmoke {
 
   @Test
   public void test0CreateTopics() {
-    sh.exec(KAFKA_TOPICS + " --create --bootstrap-server localhost:9092 --replication-factor 1 --partitions 1 --topic test");
-    sh.exec(KAFKA_TOPICS + " --list --bootstrap-server localhost:9092");
+    sh.exec(JAVA_ENV + KAFKA_TOPICS + " --create --bootstrap-server localhost:9092 --replication-factor 1 --partitions 1 --topic test");
+    sh.exec(JAVA_ENV + KAFKA_TOPICS + " --list --bootstrap-server localhost:9092");
     assertTrue(" Create Kafka topics failed. " + sh.getOut() + " " + sh.getErr(), sh.getRet() == 0);
   }
 
   @Test
   public void test1WriteKafkaTopics() {
-    sh.exec("echo '" + TEST_MESSAGE + "' | " + KAFKA_PRODUCER + " --broker-list localhost:9092 --topic test");
+    sh.exec("echo '" + TEST_MESSAGE + "' | " + JAVA_ENV + KAFKA_PRODUCER + " --bootstrap-server localhost:9092 --topic test");
     assertTrue(
       " Write Kafka topics failed. " + sh.getOut() + " " + sh.getErr(),
       sh.getRet() == 0
@@ -68,7 +84,7 @@ class TestKafkaSmoke {
 
   @Test
   public void test2ReadKafkaTopics() {
-    sh.exec(KAFKA_CONSUMER + " --bootstrap-server localhost:9092 --topic test \
+    sh.exec(JAVA_ENV + KAFKA_CONSUMER + " --bootstrap-server localhost:9092 --topic test \
             --partition 0 --offset 0 --max-messages 1 --timeout-ms 10000");
     assertTrue(
       " Read Kafka topics failed. " + sh.getOut() + " " + sh.getErr(),
