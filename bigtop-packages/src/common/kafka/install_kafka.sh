@@ -33,7 +33,6 @@ usage: $0 <options>
      --man-dir=DIR               path to install mans [/usr/share/man]
      --conf-dist-dir=DIR         path to install conf dist dir [/etc/kafka/conf.dist]
      --etc-default=DIR           path to bigtop default dir [/etc/default]
-     --lib-zookeeper-dir=DIR     path to Zookeeper home [/usr/lib/zookeeper]
      --examples-dir=DIR          path to install examples [doc-dir/examples]
      ... [ see source for more similar options ]
   "
@@ -51,7 +50,6 @@ OPTS=$(getopt \
   -l 'man-dir:' \
   -l 'conf-dist-dir:' \
   -l 'etc-default:' \
-  -l 'lib-zookeeper-dir:' \
   -l 'source-dir:' \
   -l 'examples-dir:' \
   -l 'build-dir:' -- "$@")
@@ -93,9 +91,6 @@ while true ; do
         --etc-default)
         ETC_DEFAULT=$2 ; shift 2
         ;;
-        --lib-zookeeper-dir)
-        LIB_ZOOKEEPER_DIR=$2 ; shift 2
-        ;;
         --examples-dir)
         EXAMPLES_DIR=$2 ; shift 2
         ;;
@@ -123,7 +118,6 @@ LIB_DIR=${LIB_DIR:-/usr/lib/kafka}
 VAR_DIR=${VAR_DIR:-/var/lib/kafka}
 BIN_DIR=${BIN_DIR:-/usr/bin}
 ETC_DEFAULT=${ETC_DEFAULT:-/etc/default}
-LIB_ZOOKEEPER_DIR=${LIB_ZOOKEEPER_DIR:-/usr/lib/zookeeper}
 EXAMPLES_DIR=${EXAMPLES_DIR:-$DOC_DIR/examples}
 
 CONF_DIR=/etc/kafka/conf
@@ -136,9 +130,6 @@ install -d -m 0755 $PREFIX/$EXAMPLES_DIR
 install -d -m 0755 $PREFIX/$VAR_DIR
 install -d -m 0755 $PREFIX/var/log/kafka/
 install -d -m 0755 $PREFIX/var/run/kafka/
-
-# Create the data directory.
-install -d -m 0755 $PREFIX/$VAR_DIR/data
 
 # Unzip binary tarball contents to lib directory.
 for jar in `ls ${BUILD_DIR}/build/kafka*.tgz | grep -v 'site-docs'`; do
@@ -187,20 +178,11 @@ done
 # Copy in the configuration files
 install -d -m 0755 $PREFIX/etc/kafka
 install -d -m 0755 $PREFIX/$CONF_DIST_DIR
-cp -a ${BUILD_DIR}/config/{tools-log4j.properties,server.properties,log4j.properties} $PREFIX/$CONF_DIST_DIR/
-# BIGTOP-1886
-sed -i -e "s|=log-cleaner.log|=$\{kafka.logs.dir\}/log-cleaner.log|" $PREFIX/$CONF_DIST_DIR/log4j.properties
+cp -a ${BUILD_DIR}/config/{server.properties,broker.properties,controller.properties,log4j2.yaml,tools-log4j2.yaml} $PREFIX/$CONF_DIST_DIR/
 ln -s $CONF_DIR $PREFIX/$LIB_DIR/config
 
 # Creating symlink to /var/log/kafka
 ln -s /var/log/kafka ${PREFIX}/$LIB_DIR/logs
-
-# Removing zookeeper*.jar from under libs and dropping a symlink in place
-rm -f ${PREFIX}/${LIB_DIR}/libs/zookeeper-*.jar
-ln -sf $LIB_ZOOKEEPER_DIR/zookeeper.jar ${PREFIX}/${LIB_DIR}/libs/
-
-# BIGTOP-3712
-ln -s $LIB_ZOOKEEPER_DIR/zookeeper-jute.jar ${PREFIX}/${LIB_DIR}/libs/
 
 # Copy in the defaults file
 install -d -m 0755 $PREFIX/$ETC_DEFAULT

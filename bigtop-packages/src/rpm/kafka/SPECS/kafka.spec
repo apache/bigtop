@@ -15,15 +15,12 @@
 
 %define kafka_name kafka
 %define kafka_pkg_name kafka%{pkg_name_suffix}
-%define zookeeper_pkg_name zookeeper%{pkg_name_suffix}
 
 %define etc_default %{parent_dir}/etc/default
 
 %define usr_lib_kafka %{parent_dir}/usr/lib/%{kafka_name}
 %define var_lib_kafka %{parent_dir}/var/lib/%{kafka_name}
 %define etc_kafka_conf_dist %{parent_dir}/etc/%{kafka_name}/conf.dist
-
-%define usr_lib_zookeeper %{parent_dir}/usr/lib/zookeeper
 
 %define bin_dir %{parent_dir}/%{_bindir}
 %define man_dir %{parent_dir}/%{_mandir}
@@ -77,7 +74,6 @@ Source3: kafka-server.svc
 Source4: init.d.tmpl
 Source6: kafka.default
 #BIGTOP_PATCH_FILES
-Requires: %{zookeeper_pkg_name}
 Requires: bigtop-utils >= 0.7
 Requires(preun): /sbin/service
 
@@ -131,8 +127,7 @@ bash $RPM_SOURCE_DIR/install_kafka.sh \
           --bin-dir=%{bin_dir} \
           --man-dir=%{man_dir} \
           --conf-dist-dir=%{etc_kafka_conf_dist} \
-          --etc-default=%{etc_default} \
-          --lib-zookeeper-dir=%{usr_lib_zookeeper}
+          --etc-default=%{etc_default}
 
 # Generate the init script
 init_file=$RPM_BUILD_ROOT/%{initd_dir}/%{kafka_name}-server
