@@ -23,7 +23,7 @@ Homepage: http://kafka.apache.org/
 
 Package: kafka
 Architecture: all
-Depends: zookeeper, bigtop-utils (>= 0.7)
+Depends: bigtop-utils (>= 0.7)
 Description: Apache Kafka is publish-subscribe messaging rethought as a distributed commit log.
  A single Kafka broker can handle hundreds of megabytes of reads and writes per second from thousands of clients. It can be elastically and transparently expanded without downtime. Data streams are partitioned and spread over a cluster of machines to allow data streams larger than the capability of any single machine and to allow clusters of co-ordinated consumers
 

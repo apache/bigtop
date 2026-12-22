@@ -44,7 +44,7 @@ start() {
     echo "Starting $desc (kafka-server): "
 
     if [ -z "$KAFKA_JAVA_OPTS" ]; then
-      JAVA_OPTS="-Xmx512M -server  -Dlog4j.configuration=file:$CONF_DIR/log4j.properties"
+      JAVA_OPTS="-Xmx512M -server  -Dlog4j2.configurationFile=$CONF_DIR/log4j2.yaml"
     fi
 
     runuser -s /bin/bash $SVC_USER -c "nohup $EXEC_PATH $CONF_DIR/server.properties > $LOG_FILE 2>&1 < /dev/null & "'echo $! '"> $PIDFILE"

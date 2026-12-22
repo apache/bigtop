@@ -15,46 +15,68 @@
 
 $jdk_preinstalled = hiera("bigtop::jdk_preinstalled", false)
 
+# Major versions of JDK to install side by side, e.g. [8, 17].
+# Each component chooses the version to use by BIGTOP_JAVA_MAJOR
+# (see bigtop-detect-javahome of bigtop-utils), which is Java 8 by default.
+# The first one is declared as Package['jdk'], which other modules depend on.
+$jdk_versions = hiera("bigtop::jdk_versions", [8])
+
 class jdk {
-  case $::operatingsystem {
-    /Debian/: {
-      require apt
+  $versions = $jdk_versions ? {
+    Array   => $jdk_versions,
+    default => [$jdk_versions],
+  }
 
-      if versioncmp($operatingsystemrelease, "10") < 0 {
-        $jdk_pkg_name = 'openjdk-8-jdk'
-      } else {
-        $jdk_pkg_name = 'temurin-8-jdk'
+  $versions.each |$index, $v| {
+    $version = "${v}" ? {
+      /^1\.8/ => '8',
+      default => "${v}",
+    }
+
+    case $::operatingsystem {
+      /Debian/: {
+        require apt
+
+        if versioncmp($operatingsystemrelease, "10") < 0 {
+          $jdk_pkg_name = "openjdk-${version}-jdk"
+        } else {
+          # Debian does not provide every JDK versions in a release.
+          # Eclipse Temurin repository is set up by bigtop_repo.
+          $jdk_pkg_name = "temurin-${version}-jdk"
+        }
       }
-      package { 'jdk':
-        name => $jdk_pkg_name,
-        ensure => present,
-        noop => $jdk_preinstalled,
+      /Ubuntu/: {
+        include apt
+
+        $jdk_pkg_name = "openjdk-${version}-jdk"
       }
+      /(CentOS|Amazon|Fedora|RedHat|Rocky|openEuler)/: {
+        require yumrepo
 
-     }
-    /Ubuntu/: {
-       include apt
-
-      package { 'jdk':
-        name => 'openjdk-8-jdk',
-        ensure  => present,
-        noop => $jdk_preinstalled,
+        $jdk_pkg_name = $version ? {
+          '8'     => 'java-1.8.0-openjdk-devel',
+          default => "java-${version}-openjdk-devel",
+        }
+      }
+      /OpenSuSE/: {
+        $jdk_pkg_name = $version ? {
+          '8'     => 'java-1_8_0-openjdk-devel',
+          default => "java-${version}-openjdk-devel",
+        }
+      }
+      default: {
+        fail("Installing JDK is not supported on ${::operatingsystem}")
       }
     }
-    /(CentOS|Amazon|Fedora|RedHat|Rocky|openEuler)/: {
-      require yumrepo
-      package { 'jdk':
-        name => 'java-1.8.0-openjdk-devel',
-        ensure => present,
-        noop => $jdk_preinstalled,
-      }
+
+    $pkg_title = $index ? {
+      0       => 'jdk',
+      default => "jdk${version}",
     }
-    /OpenSuSE/: {
-      package { 'jdk':
-        name => 'java-1_8_0-openjdk-devel',
-        ensure => present,
-        noop => $jdk_preinstalled,
-      }
+    package { $pkg_title:
+      name => $jdk_pkg_name,
+      ensure => present,
+      noop => $jdk_preinstalled,
     }
   }
 }
