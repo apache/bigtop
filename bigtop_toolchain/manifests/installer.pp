@@ -28,6 +28,7 @@ class bigtop_toolchain::installer {
   include bigtop_toolchain::renv
   include bigtop_toolchain::grpc
   include bigtop_toolchain::isal
+  include bigtop_toolchain::boost
   # JDK 8 must be installed last so that it is set as the default by alternatives.
   Class['bigtop_toolchain::jdk11']->Class['bigtop_toolchain::jdk']
   Class['bigtop_toolchain::jdk17']->Class['bigtop_toolchain::jdk']

@@ -28,6 +28,7 @@ class bigtop_toolchain::packages {
         "libtool",
         "gcc",
         "gcc-c++",
+        "doxygen",
         "fuse",
         "fuse3",
         "fuse3-devel",
@@ -51,7 +52,6 @@ class bigtop_toolchain::packages {
         "gmp-devel",
         "snappy-devel",
         "libzstd-devel",
-        "boost-devel",
         "xfsprogs-devel",
         "libuuid-devel",
         "bzip2-devel",
@@ -102,6 +102,7 @@ class bigtop_toolchain::packages {
         "libtool",
         "gcc",
         "gcc-c++",
+        "doxygen",
         "fuse",
         "createrepo",
         "lzo-devel",
@@ -123,7 +124,6 @@ class bigtop_toolchain::packages {
         "libmysqlclient-devel",
         "snappy-devel",
         "libzstd-devel",
-        "boost-devel",
         "xfsprogs-devel",
         "libuuid-devel",
         "libbz2-devel",
@@ -139,7 +139,7 @@ class bigtop_toolchain::packages {
         "yasm"
       ]
       # fix package dependencies: BIGTOP-2120 and BIGTOP-2152 and BIGTOP-2471
-      exec { '/usr/bin/zypper -n install  --force-resolution krb5 libopenssl-devel libxml2-devel libxslt-devel boost-devel':
+      exec { '/usr/bin/zypper -n install  --force-resolution krb5 libopenssl-devel libxml2-devel libxslt-devel':
       } -> Package <| |>
     }
     /Amazon/: { $pkgs = [
@@ -154,6 +154,7 @@ class bigtop_toolchain::packages {
       "libtool",
       "gcc",
       "gcc-c++",
+      "doxygen",
       "fuse",
       "createrepo",
       "lzo-devel",
@@ -206,7 +207,6 @@ class bigtop_toolchain::packages {
        "gmp-devel",
        "snappy-devel",
        "zstd-devel",
-       "boost-devel",
        "xfsprogs-devel",
        "libuuid",
        "bzip2-devel",
@@ -258,6 +258,7 @@ class bigtop_toolchain::packages {
         "libtool",
         "gcc",
         "g++",
+        "doxygen",
         "reprepro",
         "rsync",
         "liblzo2-dev",
@@ -286,9 +287,6 @@ class bigtop_toolchain::packages {
         "libgmp3-dev",
         "libsnappy-dev",
         "libzstd-dev",
-        "libboost-regex-dev",
-        "libboost-date-time-dev",
-        "libboost-program-options-dev",
         "xfslibs-dev",
         "libbz2-dev",
         "libreadline-dev",
