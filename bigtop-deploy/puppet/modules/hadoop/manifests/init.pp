@@ -97,15 +97,19 @@ class hadoop ($hadoop_security_authentication = "simple",
     # Make it choose the same Java as the one running Hadoop.
     if ($hadoop::common::hadoop_java_home != undef) {
       $java_env = ["JAVA_HOME=${hadoop::common::hadoop_java_home}"]
+      $env_command = ''
     } elsif ($hadoop::common::java_version != undef) {
       $java_env = ["BIGTOP_JAVA_MAJOR=${hadoop::common::java_version}"]
+      # bigtop-detect-javahome ignores BIGTOP_JAVA_MAJOR if JAVA_HOME is already defined.
+      $env_command = 'env -u JAVA_HOME '
     } else {
       $java_env = []
+      $env_command = ''
     }
 
     exec { "init hdfs":
       path    => ['/bin','/sbin','/usr/bin','/usr/sbin'],
-      command => 'bash -x /usr/lib/hadoop/libexec/init-hdfs.sh',
+      command => "${env_command}bash -x /usr/lib/hadoop/libexec/init-hdfs.sh",
       environment => $java_env,
       require => Package['hadoop-hdfs']
     }
