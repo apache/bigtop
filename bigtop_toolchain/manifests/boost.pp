@@ -26,11 +26,15 @@ class bigtop_toolchain::boost {
   $boostdir = "boost-$version"
   $prefix = "/usr/local"
 
+  # Extract to a temporary directory and rename it at the end,
+  # so that "creates" is satisfied only if all the steps succeeded.
   exec { "download boost":
     cwd     => "/usr/src",
-    command => "/usr/bin/wget $url/$boost && \
-                mkdir -p $boostdir && \
-                /bin/tar -xzf $boost -C $boostdir --strip-components=1",
+    command => "/usr/bin/wget -O $boost $url/$boost && \
+                /bin/rm -rf ${boostdir}.tmp && \
+                mkdir -p ${boostdir}.tmp && \
+                /bin/tar -xzf $boost -C ${boostdir}.tmp --strip-components=1 && \
+                /bin/mv ${boostdir}.tmp $boostdir",
     creates => "/usr/src/$boostdir",
   }
 
