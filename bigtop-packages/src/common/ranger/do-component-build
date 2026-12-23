@@ -18,7 +18,8 @@ set -e
 
 . `dirname $0`/bigtop.bom
 
-
+# Keep Ranger's Kafka 3.x dependencies for Java 8 and Scala 2.12.
+# Kafka 4.x requires Java 11+ for the client and Scala 2.13 for the broker.
 mvn clean compile package install \
         -DskipTests=true       \
         -Dcheckstyle.skip=true \
@@ -30,7 +31,6 @@ mvn clean compile package install \
         -Dhadoop.version=${HADOOP_VERSION} \
         -Dhbase.version=${HBASE_VERSION}   \
         -Dhive.version=${HIVE_VERSION}     \
-        -Dkafka.version=${KAFKA_VERSION}   \
         -Dsolr.version=${SOLR_VERSION}     \
         -Dzookeeper.version=${ZOOKEEPER_VERSION} \
         "$@"

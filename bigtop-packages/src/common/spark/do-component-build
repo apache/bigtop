@@ -27,11 +27,11 @@ if [ -r /etc/os-release ]; then
   fi
 fi
 
+# Use Spark's Kafka version because Kafka 4.x has no Scala 2.12 artifacts.
 BUILD_OPTS="-Divy.home=${HOME}/.ivy2 -Dsbt.ivy.home=${HOME}/.ivy2 -Duser.home=${HOME} \
             -Drepo.maven.org=$IVY_MIRROR_PROP \
             -Dreactor.repo=file://${HOME}/.m2/repository \
             -Dhadoop.version=$HADOOP_VERSION \
-            -Dkafka.version=$KAFKA_VERSION \
             -Dzookeeper.version=$ZOOKEEPER_VERSION \
             -Dyarn.version=$HADOOP_VERSION \
             -Pyarn -Phadoop-3 \
