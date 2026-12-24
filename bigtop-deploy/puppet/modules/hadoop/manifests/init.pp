@@ -91,14 +91,35 @@ class hadoop ($hadoop_security_authentication = "simple",
   }
 
   class init_hdfs {
+    include hadoop::common
+
+    # init-hdfs.sh runs init-hcfs.groovy with JAVA_HOME detected by bigtop-detect-javahome.
+    # Make it choose the same Java as the one running Hadoop.
+    if ($hadoop::common::hadoop_java_home != undef) {
+      $java_env = ["JAVA_HOME=${hadoop::common::hadoop_java_home}"]
+      $env_command = ''
+    } elsif ($hadoop::common::java_version != undef) {
+      $java_env = ["BIGTOP_JAVA_MAJOR=${hadoop::common::java_version}"]
+      # bigtop-detect-javahome ignores BIGTOP_JAVA_MAJOR if JAVA_HOME is already defined.
+      $env_command = 'env -u JAVA_HOME '
+    } else {
+      $java_env = []
+      $env_command = ''
+    }
+
     exec { "init hdfs":
       path    => ['/bin','/sbin','/usr/bin','/usr/sbin'],
-      command => 'bash -x /usr/lib/hadoop/libexec/init-hdfs.sh',
+      command => "${env_command}bash -x /usr/lib/hadoop/libexec/init-hdfs.sh",
+      environment => $java_env,
       require => Package['hadoop-hdfs']
     }
   }
 
   class common ($hadoop_java_home = undef,
+      # Major version of Java to run Hadoop. Hadoop 3.5 requires Java 17 or later.
+      # The JDK must be installed by listing it in bigtop::jdk_versions.
+      # It is ignored if hadoop_java_home is set.
+      $java_version = 17,
       $hadoop_classpath = undef,
       $hadoop_heapsize = undef,
       $hadoop_opts = undef,

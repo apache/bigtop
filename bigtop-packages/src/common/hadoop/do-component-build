@@ -15,6 +15,13 @@
 # limitations under the License.
 
 set -ex
+
+# Hadoop 3.5.0 requires Java 17 or later for building.
+# Use Java 17 unless BIGTOP_PREFERRED_JAVA_VERSION is set.
+BIGTOP_PREFERRED_JAVA_VERSION=${BIGTOP_PREFERRED_JAVA_VERSION:-17}
+export JAVA_HOME="/usr/lib/jvm/java-${BIGTOP_PREFERRED_JAVA_VERSION}"
+export PATH=$JAVA_HOME/bin:$PATH
+
 ######################################################################
 # BIGTOP-2288 Please remove this patch when maven repository is updated
 # with version of leveldbjni-all library that is not x86 specific

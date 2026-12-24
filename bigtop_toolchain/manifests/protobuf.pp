@@ -17,24 +17,41 @@ class bigtop_toolchain::protobuf {
 
   require bigtop_toolchain::packages
 
-  $url = "https://github.com/protocolbuffers/protobuf/archive/refs/tags/"
+  # Protobuf and Abseil built from source, as required by the Hadoop native build.
+  # See dev-support/docker/pkg-resolver/install-protobuf.sh of Hadoop.
+  $protobuf_version = "3.25.5"
+  $protobuf_url = "https://github.com/protocolbuffers/protobuf/archive/refs/tags/v$protobuf_version.tar.gz"
+  $protobufdir = "protobuf-$protobuf_version"
+  # protoc of protobuf 3.25.x reports its version as "libprotoc 25.x".
+  $protoc_version = "libprotoc 25.5"
+  $abseil_version = "20230802.1"
+  $abseil_url = "https://github.com/abseil/abseil-cpp/archive/refs/tags/$abseil_version.tar.gz"
+  $abseil = "abseil-cpp-$abseil_version.tar.gz"
 
-  $protobuf8 = "v3.7.1.tar.gz"
-  $protobuf8dir = "protobuf-3.7.1"
-
+  # Extract to a temporary directory and rename it at the end,
+  # so that "creates" is satisfied only if all the steps succeeded.
   exec { "download protobuf":
      cwd  => "/usr/src",
-     command => "/usr/bin/wget $url/$protobuf8 && \
-                 mkdir -p $protobuf8dir && \
-                 /bin/tar -xvzf $protobuf8 -C $protobuf8dir --strip-components=1",
-     creates => "/usr/src/$protobuf8dir",
+     command => "/usr/bin/wget -O $protobufdir.tar.gz $protobuf_url && \
+                 /usr/bin/wget -O $abseil $abseil_url && \
+                 /bin/rm -rf ${protobufdir}.tmp && \
+                 mkdir -p ${protobufdir}.tmp && \
+                 /bin/tar -xzf $protobufdir.tar.gz -C ${protobufdir}.tmp --strip-components=1 && \
+                 mkdir -p ${protobufdir}.tmp/third_party/abseil-cpp && \
+                 /bin/tar -xzf $abseil -C ${protobufdir}.tmp/third_party/abseil-cpp --strip-components=1 && \
+                 /bin/mv ${protobufdir}.tmp $protobufdir",
+     creates => "/usr/src/$protobufdir",
   }
 
   exec { "install protobuf":
-     cwd => "/usr/src/$protobuf8dir",
-     command => "/usr/src/$protobuf8dir/autogen.sh && /usr/src/$protobuf8dir/configure --prefix=/usr/local --disable-shared --with-pic && /usr/bin/make install",
-     creates => "/usr/local/bin/protoc",
-     require => EXEC["download protobuf"],
+     cwd => "/usr/src/$protobufdir",
+     command => "cmake -S . -B build -DCMAKE_POSITION_INDEPENDENT_CODE=ON -Dprotobuf_BUILD_TESTS=OFF && \
+                 cmake --build build --parallel \$(nproc) && \
+                 cmake --install build --prefix /usr/local",
+     unless => "/usr/local/bin/protoc --version | grep -qx '$protoc_version'",
+     path => ["/usr/local/bin", "/usr/bin", "/bin"],
+     provider => shell,
+     require => Exec["download protobuf"],
      timeout => 3000
   }
 
@@ -49,14 +66,16 @@ class bigtop_toolchain::protobuf {
 
     exec { "download protobuf 2.5.0":
       cwd  => "/usr/src",
-      command => "/usr/bin/wget https://github.com/google/protobuf/releases/download/v2.5.0/protobuf-2.5.0.tar.gz && \
-                  mkdir -p /usr/src/protobuf-2.5.0 && \
-                  /bin/tar -xvzf protobuf-2.5.0.tar.gz -C /usr/src/protobuf-2.5.0 --strip-components=1 && \
-                  cd /usr/src/protobuf-2.5.0 && \
+      command => "/usr/bin/wget -O protobuf-2.5.0.tar.gz https://github.com/google/protobuf/releases/download/v2.5.0/protobuf-2.5.0.tar.gz && \
+                  /bin/rm -rf /usr/src/protobuf-2.5.0.tmp && \
+                  mkdir -p /usr/src/protobuf-2.5.0.tmp && \
+                  /bin/tar -xvzf protobuf-2.5.0.tar.gz -C /usr/src/protobuf-2.5.0.tmp --strip-components=1 && \
+                  cd /usr/src/protobuf-2.5.0.tmp && \
                   /usr/bin/patch -p1 </usr/src/0001-Backport-atomic-operations-with-support-of-arm64-and.patch && \
                   /usr/bin/patch -p1 </usr/src/0001-CVE-2021-22569-Improve-performance-of-parsing-unknow.patch && \
                   curl -o config.guess 'https://git.savannah.gnu.org/gitweb/?p=config.git;a=blob_plain;f=config.guess;hb=HEAD' && \
-                  cp config.guess gtest/build-aux/",
+                  cp config.guess gtest/build-aux/ && \
+                  /bin/mv /usr/src/protobuf-2.5.0.tmp /usr/src/protobuf-2.5.0",
       creates => "/usr/src/protobuf-2.5.0",
       require => [File["/usr/src/0001-Backport-atomic-operations-with-support-of-arm64-and.patch"],
                   File["/usr/src/0001-CVE-2021-22569-Improve-performance-of-parsing-unknow.patch"]]
@@ -76,7 +95,11 @@ class bigtop_toolchain::protobuf {
   if ($architecture == 'ppc64le') {
     exec { "download protobuf 3.17.3":
       cwd  => "/usr/src",
-      command => "/usr/bin/wget https://github.com/protocolbuffers/protobuf/archive/refs/tags/v3.17.3.tar.gz && mkdir -p protobuf-3.17.3 && /bin/tar -xvzf v3.17.3.tar.gz -C protobuf-3.17.3 --strip-components=1",
+      command => "/usr/bin/wget -O v3.17.3.tar.gz https://github.com/protocolbuffers/protobuf/archive/refs/tags/v3.17.3.tar.gz && \
+                  /bin/rm -rf protobuf-3.17.3.tmp && \
+                  mkdir -p protobuf-3.17.3.tmp && \
+                  /bin/tar -xvzf v3.17.3.tar.gz -C protobuf-3.17.3.tmp --strip-components=1 && \
+                  /bin/mv protobuf-3.17.3.tmp protobuf-3.17.3",
       creates => "/usr/src/protobuf-3.17.3",
     }
 
@@ -90,7 +113,11 @@ class bigtop_toolchain::protobuf {
 
     exec { "download protobuf 3.6.1":
       cwd  => "/usr/src",
-      command => "/usr/bin/wget https://github.com/protocolbuffers/protobuf/archive/refs/tags/v3.6.1.tar.gz && mkdir -p protobuf-3.6.1 && /bin/tar -xvzf v3.6.1.tar.gz -C protobuf-3.6.1 --strip-components=1",
+      command => "/usr/bin/wget -O v3.6.1.tar.gz https://github.com/protocolbuffers/protobuf/archive/refs/tags/v3.6.1.tar.gz && \
+                  /bin/rm -rf protobuf-3.6.1.tmp && \
+                  mkdir -p protobuf-3.6.1.tmp && \
+                  /bin/tar -xvzf v3.6.1.tar.gz -C protobuf-3.6.1.tmp --strip-components=1 && \
+                  /bin/mv protobuf-3.6.1.tmp protobuf-3.6.1",
       creates => "/usr/src/protobuf-3.6.1",
     }
 
