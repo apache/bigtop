@@ -19,6 +19,8 @@ MAINTAINER dev@bigtop.apache.org
 
 COPY bigtop_toolchain PUPPET_MODULES
 
+# Allow GNU nproc to use a lower limit during toolchain installation.
+ARG OMP_THREAD_LIMIT
 RUN if [ -f ~/.bash_profile ]; then . ~/.bash_profile; fi && \
     UPDATE_SOURCE && \
     { puppet apply --detailed-exitcodes -e "include bigtop_toolchain::installer" || [ "$?" -eq 2 ]; }

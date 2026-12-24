@@ -76,5 +76,5 @@ esac
 if [ "${ARCH}" != "x86_64" ];then
   VERSION="${VERSION}-${ARCH}"
 fi
-docker build --no-cache -t bigtop/puppet:${PREFIX}-${OS}-${VERSION} .
+sh ../build-image.sh -t "bigtop/puppet:${PREFIX}-${OS}-${VERSION}" .
 rm -f Dockerfile puppetize.sh

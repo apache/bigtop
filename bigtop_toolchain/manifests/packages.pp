@@ -140,6 +140,7 @@ class bigtop_toolchain::packages {
       ]
       # fix package dependencies: BIGTOP-2120 and BIGTOP-2152 and BIGTOP-2471
       exec { '/usr/bin/zypper -n install  --force-resolution krb5 libopenssl-devel libxml2-devel libxslt-devel':
+        before => Exec['install build dependencies'],
       } -> Package <| |>
     }
     /Amazon/: { $pkgs = [
@@ -309,12 +310,48 @@ class bigtop_toolchain::packages {
       }
 
       file { '/etc/apt/apt.conf.d/01retries':
-        content => 'Aquire::Retries "5";'
+        content => 'Acquire::Retries "5";'
       } -> Package <| |>
     }
   }
-  package { $pkgs:
-    ensure => installed
+
+  $package_list = join($pkgs, ' ')
+  if $operatingsystem in ['Ubuntu', 'Debian'] {
+    # Let APT resolve all dependencies in one transaction, including virtual packages.
+    exec { 'install build dependencies':
+      command     => "/usr/bin/apt-get -y --no-upgrade -o DPkg::Options::=--force-confold install ${package_list}",
+      unless      => "changes=\$(/usr/bin/apt-get -qq -s --no-upgrade install ${package_list}) && [ -z \"\$changes\" ]",
+      provider    => shell,
+      environment => ['DEBIAN_FRONTEND=noninteractive'],
+      require     => File['/etc/apt/apt.conf.d/01retries'],
+      timeout     => 3600,
+    }
+  } else {
+    if $operatingsystem =~ /(?i:(SLES|opensuse))/ {
+      $installer = '/usr/bin/zypper -n install'
+    } elsif $operatingsystem == 'Amazon' or ($operatingsystem =~ /(?i:(centos|redhat))/ and versioncmp($operatingsystemmajrelease, '8') < 0) {
+      $installer = '/usr/bin/yum -y install'
+    } else {
+      $installer = '/usr/bin/dnf -y install'
+    }
+
+    # Check capabilities as well as package names. Passing installed packages
+    # to the installer could upgrade them, unlike Puppet's ensure => installed.
+    $rpm_query = "/usr/bin/rpm -q --whatprovides ${package_list}"
+    $install_missing = @("INSTALL"/$)
+      set --
+      for pkg in ${package_list}; do
+        /usr/bin/rpm -q --whatprovides "\$pkg" >/dev/null || set -- "\$@" "\$pkg"
+      done
+      ${installer} "\$@" && ${rpm_query}
+      |- INSTALL
+
+    exec { 'install build dependencies':
+      command  => $install_missing,
+      unless   => $rpm_query,
+      provider => shell,
+      timeout  => 3600,
+    }
   }
 
   # Some bigtop packages use `/usr/lib/rpm/redhat` tools
@@ -323,13 +360,14 @@ class bigtop_toolchain::packages {
     file { '/usr/lib/rpm/redhat':
       ensure => 'link',
       target => '/usr/lib/rpm/amazon',
+      require => Exec['install build dependencies'],
     }
   }
 
   if $operatingsystem == 'CentOS' {
     package { 'epel-release':
       ensure => installed,
-      notify => Package[$pkgs]
+      before => Exec['install build dependencies'],
     }
 
     if $operatingsystemmajrelease == 7 {
@@ -369,7 +407,7 @@ class bigtop_toolchain::packages {
   if $operatingsystem == 'Rocky' {
     package { 'epel-release':
       ensure => installed,
-      notify => Package[$pkgs]
+      before => Exec['install build dependencies'],
     }
     if versioncmp($operatingsystemmajrelease, '8') == 0 {
       # On Rocky 8, EPEL requires that the PowerTools repository is enabled.
@@ -405,6 +443,7 @@ class bigtop_toolchain::packages {
       file { '/usr/bin/cmake':
         ensure => 'link',
         target => '/usr/bin/cmake3',
+        require => Exec['install build dependencies'],
       }
     }
   }
