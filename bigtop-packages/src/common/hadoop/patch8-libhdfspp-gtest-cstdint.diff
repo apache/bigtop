@@ -1,0 +1,20 @@
+Description: Include cstdint when compiling GoogleTest for libhdfspp
+ GoogleTest 1.10.0 uses uintptr_t in gtest-death-test.cc without including
+ its header. GCC 15 no longer provides it through transitive includes.
+Forwarded: no
+
+diff --git a/hadoop-hdfs-project/hadoop-hdfs-native-client/src/main/native/libhdfspp/CMakeLists.txt b/hadoop-hdfs-project/hadoop-hdfs-native-client/src/main/native/libhdfspp/CMakeLists.txt
+--- a/hadoop-hdfs-project/hadoop-hdfs-native-client/src/main/native/libhdfspp/CMakeLists.txt
++++ b/hadoop-hdfs-project/hadoop-hdfs-native-client/src/main/native/libhdfspp/CMakeLists.txt
+@@ -127,6 +127,11 @@
+ # For Windows: Prevent overriding the parent project's compiler/linker settings
+ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+ FetchContent_MakeAvailable(googletest)
++
++# GoogleTest 1.10.0 needs uintptr_t from <cstdint> with GCC 15.
++if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
++  target_compile_options(gtest PRIVATE -include cstdint)
++endif()
+ 
+ # Check if thread_local is supported
+ unset (THREAD_LOCAL_SUPPORTED CACHE)
