@@ -31,7 +31,7 @@ export PATH=$JAVA_HOME/bin:$PATH
 
 ## this might be an issue at times
 #        http://maven.40175.n5.nabble.com/Not-finding-artifact-in-local-repo-td3727753.html
-export MAVEN_OPTS="-Xmx2g -XX:ReservedCodeCacheSize=512m"
+export MAVEN_OPTS="-Xmx4g -XX:ReservedCodeCacheSize=512m"
 
 # Kafka 4.x supports only Scala 2.13, which is the default of the build.
 # Thus SCALA_VERSION of bigtop.bom (2.12) is not passed here.
