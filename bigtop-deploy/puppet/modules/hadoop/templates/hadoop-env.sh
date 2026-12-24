@@ -32,7 +32,15 @@
 # remote nodes.
 
 # The java implementation to use.  Required.
-<%= shell_config("JAVA_HOME", "hadoop_java_home") %>
+<% if @hadoop_java_home -%>
+export JAVA_HOME=<%= @hadoop_java_home %>
+<% elsif @java_version -%>
+# Use Java <%= @java_version %> detected by bigtop-detect-javahome. JAVA_HOME is
+# overridden here since wrapper scripts under /usr/bin set it to Java 8 by default.
+export JAVA_HOME=$(unset JAVA_HOME; . /usr/lib/bigtop-utils/bigtop-detect-javahome --java-version=<%= @java_version %> && echo "${JAVA_HOME}")
+<% else -%>
+#export JAVA_HOME=
+<% end -%>
 
 # Extra Java CLASSPATH elements.  Optional.
 <%= shell_config("HADOOP_CLASSPATH") %>

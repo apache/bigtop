@@ -1,8 +1,14 @@
+commit 8200e150ed71a5579e16ebb0ba1e6d8ce37b8f01
+Author: Masatake Iwasaki <iwasakims@apache.org>
+Date:   Tue Dec 22 20:34:57 2026 +0900
+
+    patch7-remove-phantomjs-in-yarn-ui.diff
+
 diff --git a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-ui/src/main/webapp/yarn.lock b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-ui/src/main/webapp/yarn.lock
-index 43b2fc7d8c0..fe968cbd49e 100644
+index dd9e5c6c15e..de51e23b55a 100644
 --- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-ui/src/main/webapp/yarn.lock
 +++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-ui/src/main/webapp/yarn.lock
-@@ -1912,8 +1912,6 @@ em-helpers@^0.8.0:
+@@ -1979,8 +1979,6 @@ em-helpers@^0.8.0:
      ember-cli-htmlbars "^1.0.1"
      ember-cli-less "^1.4.0"
      source-map "^0.5.6"
@@ -11,7 +17,7 @@ index 43b2fc7d8c0..fe968cbd49e 100644
  
  em-table@0.12.0:
    version "0.12.0"
-@@ -1923,8 +1921,6 @@ em-table@0.12.0:
+@@ -1990,8 +1988,6 @@ em-table@0.12.0:
      ember-cli-htmlbars "^1.0.1"
      ember-cli-less "^1.4.0"
      source-map "^0.5.6"
@@ -20,7 +26,7 @@ index 43b2fc7d8c0..fe968cbd49e 100644
  
  ember-array-contains-helper@1.0.2:
    version "1.0.2"
-@@ -5148,21 +5144,6 @@ performance-now@^2.1.0:
+@@ -5539,21 +5535,6 @@ performance-now@^2.1.0:
    resolved "https://registry.yarnpkg.com/performance-now/-/performance-now-2.1.0.tgz#6309f4e0e5fa913ec1c69307ae364b4b377c9e7b"
    integrity sha1-Ywn04OX6kT7BxpMHrjZLSzd8nns=
  
@@ -39,6 +45,6 @@ index 43b2fc7d8c0..fe968cbd49e 100644
 -    request-progress "~2.0.1"
 -    which "~1.2.10"
 -
- pify@^2.0.0:
-   version "2.3.0"
-   resolved "https://registry.yarnpkg.com/pify/-/pify-2.3.0.tgz#ed141a6ac043a849ea588498e7dca8b15330e90c"
+ picomatch@^2.0.4, picomatch@^2.2.1:
+   version "2.3.1"
+   resolved "https://registry.yarnpkg.com/picomatch/-/picomatch-2.3.1.tgz#3ba3833733646d9d3e4995946c1365a67fb07a42"

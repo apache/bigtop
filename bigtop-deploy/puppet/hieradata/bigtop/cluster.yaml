@@ -64,7 +64,7 @@
 # Components requiring newer Java can be configured to use another version
 # listed here, e.g. kafka::server::java_version: 17 . Scripts of the components
 # choose the JDK by BIGTOP_JAVA_MAJOR of /usr/lib/bigtop-utils/bigtop-detect-javahome.
-# Java 17 is required by Kafka.
+# Java 17 is required by Kafka and Hadoop.
 bigtop::jdk_versions:
   - 8
   - 17
@@ -187,6 +187,9 @@ hadoop_hive::common_config::metastore_uris: "thrift://%{hiera('bigtop::hadoop_he
 # set this to true in production to avoid potential metastore corruption
 hadoop_hive::common_config::metastore_schema_verification: false
 hadoop_hive::common_config::server2_sleep_interval_between_start_attempts: "1s"
+
+# Java to run Hadoop. Hadoop 3.5 requires Java 17 or later.
+hadoop::common::java_version: 17
 
 # tez
 hadoop::common::tez_conf_dir: "/etc/tez/conf"
