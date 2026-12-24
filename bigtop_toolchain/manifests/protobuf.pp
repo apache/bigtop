@@ -43,6 +43,14 @@ class bigtop_toolchain::protobuf {
      creates => "/usr/src/$protobufdir",
   }
 
+  # Abseil 20230802.1 uses uintptr_t without including its header on GCC 15.
+  file_line { "include cstdint in Abseil container_memory.h":
+    path    => "/usr/src/${protobufdir}/third_party/abseil-cpp/absl/container/internal/container_memory.h",
+    line    => '#include <cstdint>',
+    after   => '^#include <cstddef>$',
+    require => Exec["download protobuf"],
+  }
+
   exec { "install protobuf":
      cwd => "/usr/src/$protobufdir",
      command => "cmake -S . -B build -DCMAKE_POSITION_INDEPENDENT_CODE=ON -Dprotobuf_BUILD_TESTS=OFF && \
@@ -51,7 +59,7 @@ class bigtop_toolchain::protobuf {
      unless => "/usr/local/bin/protoc --version | grep -qx '$protoc_version'",
      path => ["/usr/local/bin", "/usr/bin", "/bin"],
      provider => shell,
-     require => Exec["download protobuf"],
+     require => File_line["include cstdint in Abseil container_memory.h"],
      timeout => 3000
   }
 
