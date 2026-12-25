@@ -740,6 +740,14 @@ def genTasks = { target, packaging ->
     specFile.delete()
     new File(specTmpFileName).renameTo(specFileName)
 
+    // Keep resources consumed from RPM_SOURCE_DIR available after an SRPM is
+    // extracted into an independent topdir, not only in this Gradle staging tree.
+    exec {
+      executable 'bash'
+      args "${BASE_DIR}/bigtop-packages/src/scripts/prepare-rpm-source-resources.sh",
+          "$PKG_BUILD_DIR/rpm/SOURCES", new File(SEED_TAR).name, specFileName
+    }
+
     def command = [
         '--define', "_topdir $PKG_BUILD_DIR/rpm/",
         '--define', "${PKG_NAME_FOR_PKG}_base_version $BASE_VERSION",
