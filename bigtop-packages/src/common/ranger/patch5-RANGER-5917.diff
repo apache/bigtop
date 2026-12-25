@@ -1,0 +1,35 @@
+Description: Exclude Kylin's unavailable RoaringBitmap fork
+ Ranger uses the provided Kylin API and does not use RoaringBitmap.
+ Apply the same exclusion to the plugin and its class loader shim.
+Origin: backport, https://github.com/apache/ranger/commit/4f4802344206b0959cea5a8ce3dcc9a0b7e4f948
+Bug: https://issues.apache.org/jira/browse/RANGER-5917
+Forwarded: not-needed
+
+diff --git a/plugin-kylin/pom.xml b/plugin-kylin/pom.xml
+--- a/plugin-kylin/pom.xml
++++ b/plugin-kylin/pom.xml
+@@ -130,6 +130,10 @@
+                     <groupId>org.apache.kylin</groupId>
+                     <artifactId>kylin-shaded-guava</artifactId>
+                 </exclusion>
++                <exclusion>
++                    <groupId>org.roaringbitmap</groupId>
++                    <artifactId>RoaringBitmap</artifactId>
++                </exclusion>
+                 <exclusion>
+                     <groupId>org.slf4j</groupId>
+                     <artifactId>*</artifactId>
+diff --git a/ranger-kylin-plugin-shim/pom.xml b/ranger-kylin-plugin-shim/pom.xml
+--- a/ranger-kylin-plugin-shim/pom.xml
++++ b/ranger-kylin-plugin-shim/pom.xml
+@@ -64,6 +64,10 @@
+                     <groupId>org.apache.kylin</groupId>
+                     <artifactId>kylin-shaded-guava</artifactId>
+                 </exclusion>
++                <exclusion>
++                    <groupId>org.roaringbitmap</groupId>
++                    <artifactId>RoaringBitmap</artifactId>
++                </exclusion>
+                 <exclusion>
+                     <groupId>org.slf4j</groupId>
+                     <artifactId>*</artifactId>

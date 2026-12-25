@@ -1,0 +1,22 @@
+Description: Use Maven's resolved dependencies when processing Ranger resources
+ The inherited remote resources plugin 1.5 resolves the dependency tree
+ again with Maven's legacy resolver. It requests repository metadata even
+ for the exact grpc-api version required by Hive 4.0.1. Version 3.1.0 uses
+ Maven's project artifacts and keeps the Apache resource bundle execution.
+Forwarded: no
+
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -373,6 +373,11 @@
+                         <fork>true</fork>
+                     </configuration>
+                 </plugin>
++                <plugin>
++                    <groupId>org.apache.maven.plugins</groupId>
++                    <artifactId>maven-remote-resources-plugin</artifactId>
++                    <version>3.1.0</version>
++                </plugin>
+                 <plugin>
+                     <groupId>org.apache.maven.plugins</groupId>
+                     <artifactId>maven-resources-plugin</artifactId>
