@@ -16,6 +16,10 @@
 
 set -ex
 
+# Hadoop 3.5.0 classes require JDK 17 or later during compilation.
+export JAVA_HOME="/usr/lib/jvm/java-${BIGTOP_PREFERRED_JAVA_VERSION:-17}"
+export PATH="$JAVA_HOME/bin:$PATH"
+
 . `dirname ${0}`/bigtop.bom
 
 HIVE_MAVEN_OPTS=" -Dhbase.version=$HBASE_VERSION \
@@ -27,7 +31,9 @@ HIVE_MAVEN_OPTS=" -Dhbase.version=$HBASE_VERSION \
 -Dcurator.version=4.2.0
 "
 
-mvn ${HIVE_MAVEN_OPTS} clean install ${EXTRA_GOALS} -Pdist "$@"
+# The metastore benchmark modules use Error Prone's javac 9, which cannot read Hadoop 3.5 classes.
+mvn ${HIVE_MAVEN_OPTS} clean install ${EXTRA_GOALS} -Pdist \
+  -pl '!:metastore-tools-common,!:hive-metastore-benchmarks' "$@"
 
 mkdir -p build/dist
 tar -C build/dist --strip-components=1 -xzf packaging/target/apache-hive-${HIVE_VERSION}-bin.tar.gz

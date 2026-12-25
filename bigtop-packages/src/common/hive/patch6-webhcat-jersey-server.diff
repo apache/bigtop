@@ -1,0 +1,20 @@
+Description: Declare WebHCat's Jersey 1 server dependency
+ WebHCat uses Jersey 1 resource configuration, exception and WADL classes.
+ Hadoop 3.5 no longer provides them transitively. Use the Jersey version
+ managed by Hive alongside jersey-core, jersey-json and jersey-servlet.
+Forwarded: no
+
+diff --git a/hcatalog/webhcat/svr/pom.xml b/hcatalog/webhcat/svr/pom.xml
+--- a/hcatalog/webhcat/svr/pom.xml
++++ b/hcatalog/webhcat/svr/pom.xml
+@@ -73,6 +73,10 @@
+         </exclusion>
+       </exclusions>
+     </dependency>
++    <dependency>
++      <groupId>com.sun.jersey</groupId>
++      <artifactId>jersey-server</artifactId>
++    </dependency>
+     <dependency>
+       <groupId>com.sun.jersey</groupId>
+       <artifactId>jersey-servlet</artifactId>

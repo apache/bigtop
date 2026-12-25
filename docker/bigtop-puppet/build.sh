@@ -44,7 +44,7 @@ case "$ARCH" in
 esac
 
 ENV_PATH=""
-if [ ${OS} = "centos" -a ${VERSION} -ge 8 ]; then
+if [ "$OS" = "centos" ] && [ "$VERSION" -ge 8 ]; then
   ENV_PATH='ENV PATH /opt/puppetlabs/bin:$PATH'
 fi
 
@@ -76,5 +76,5 @@ esac
 if [ "${ARCH}" != "x86_64" ];then
   VERSION="${VERSION}-${ARCH}"
 fi
-docker build --no-cache -t bigtop/puppet:${PREFIX}-${OS}-${VERSION} .
+sh ../build-image.sh -t "bigtop/puppet:${PREFIX}-${OS}-${VERSION}" .
 rm -f Dockerfile puppetize.sh

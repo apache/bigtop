@@ -16,3 +16,8 @@
 build
 output
 dl
+.git
+.gradle
+.idea
+logs
+target

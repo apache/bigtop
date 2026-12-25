@@ -1,0 +1,85 @@
+Description: Generate WebHCat resource documentation with the JDK 17 doclet API
+ Use the WADL doclet and JAXB versions from Hive 4.1.0. Keep them on
+ the Javadoc doclet path so WebHCat continues to use Jersey 1 at runtime.
+Origin: adapted from https://github.com/apache/hive/blob/rel/release-4.1.0/hcatalog/webhcat/svr/pom.xml
+Forwarded: not-needed
+
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -204,7 +204,8 @@
+     <super-csv.version>2.2.0</super-csv.version>
+     <tempus-fugit.version>1.1</tempus-fugit.version>
+     <snappy.version>1.1.10.4</snappy.version>
+-    <wadl-resourcedoc-doclet.version>1.4</wadl-resourcedoc-doclet.version>
++    <jersey-wadl-doclet.version>4.0.0-M2</jersey-wadl-doclet.version>
++    <jaxb-runtime.version>4.0.0-M2</jaxb-runtime.version>
+     <velocity.version>2.3</velocity.version>
+     <xerces.version>2.12.2</xerces.version>
+     <xmlsec.version>2.3.4</xmlsec.version>
+@@ -361,11 +362,6 @@
+         <groupId>com.sun.jersey</groupId>
+         <artifactId>jersey-server</artifactId>
+         <version>${jersey.version}</version>
+-      </dependency>
+-      <dependency>
+-        <groupId>com.sun.jersey.contribs</groupId>
+-        <artifactId>wadl-resourcedoc-doclet</artifactId>
+-        <version>${wadl-resourcedoc-doclet.version}</version>
+       </dependency>
+       <dependency>
+         <groupId>com.sun.jersey</groupId>
+diff --git a/hcatalog/webhcat/svr/pom.xml b/hcatalog/webhcat/svr/pom.xml
+--- a/hcatalog/webhcat/svr/pom.xml
++++ b/hcatalog/webhcat/svr/pom.xml
+@@ -88,16 +88,6 @@
+       </exclusions>
+     </dependency>
+     <dependency>
+-      <groupId>com.sun.jersey.contribs</groupId>
+-      <artifactId>wadl-resourcedoc-doclet</artifactId>
+-      <exclusions>
+-        <exclusion>
+-          <groupId>com.sun.jersey</groupId>
+-          <artifactId>jersey-server</artifactId>
+-        </exclusion>
+-      </exclusions>
+-    </dependency>
+-    <dependency>
+       <groupId>org.apache.commons</groupId>
+       <artifactId>commons-exec</artifactId>
+     </dependency>
+@@ -258,26 +248,17 @@
+               <encoding>${project.build.sourceEncoding}</encoding>
+               <verbose>true</verbose>
+               <show>public</show>
+-              <doclet>com.sun.jersey.wadl.resourcedoc.ResourceDoclet</doclet>
++              <doclet>org.glassfish.jersey.wadl.doclet.ResourceDoclet</doclet>
+               <docletArtifacts>
+                 <docletArtifact>
+-                  <groupId>com.sun.jersey.contribs</groupId>
+-                  <artifactId>wadl-resourcedoc-doclet</artifactId>
+-                  <version>${wadl-resourcedoc-doclet.version}</version>
+-                </docletArtifact>
+-                <!--
+-                    Also specify jersey and xerces as doclet artifacts as the ResourceDoclet
+-                    uses classes provided by them to generate the resourcedoc.
+-                 -->
+-                <docletArtifact>
+-                  <groupId>com.sun.jersey</groupId>
+-                  <artifactId>jersey-server</artifactId>
+-                  <version>${jersey.version}</version>
++                  <groupId>org.glassfish.jersey.ext</groupId>
++                  <artifactId>jersey-wadl-doclet</artifactId>
++                  <version>${jersey-wadl-doclet.version}</version>
+                 </docletArtifact>
+                 <docletArtifact>
+-                  <groupId>xerces</groupId>
+-                  <artifactId>xercesImpl</artifactId>
+-                  <version>${xerces.version}</version>
++                  <groupId>org.glassfish.jaxb</groupId>
++                  <artifactId>jaxb-runtime</artifactId>
++                  <version>${jaxb-runtime.version}</version>
+                 </docletArtifact>
+               </docletArtifacts>
+               <additionalOptions>

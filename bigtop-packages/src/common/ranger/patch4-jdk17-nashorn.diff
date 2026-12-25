@@ -1,0 +1,137 @@
+Description: Use standalone Nashorn for Ranger script filters on JDK 17
+ Share the Nashorn version already used by the nested structure plugin.
+ Package the engine in ranger-plugins-common for the isolated plugin
+ class loaders and relocate ASM to avoid conflicts with Admin and KMS.
+ Keep both ClassFilter implementations and the existing engine options.
+Forwarded: no
+
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -168,6 +168,7 @@
+         <maven.version.required>3.6.3</maven.version.required>
+         <metrics.core.version>3.0.2</metrics.core.version>
+         <mockito.version>3.12.4</mockito.version>
++        <nashorn.core.version>15.4</nashorn.core.version>
+         <net.minidev.asm.version>1.0.2</net.minidev.asm.version>
+         <netty-all.version>4.1.124.Final</netty-all.version>
+         <nimbus-jose-jwt.version>10.0.1</nimbus-jose-jwt.version>
+diff --git a/agents-common/pom.xml b/agents-common/pom.xml
+--- a/agents-common/pom.xml
++++ b/agents-common/pom.xml
+@@ -172,6 +172,12 @@
+             <groupId>org.mockito</groupId>
+             <artifactId>mockito-core</artifactId>
+         </dependency>
++        <dependency>
++            <groupId>org.openjdk.nashorn</groupId>
++            <artifactId>nashorn-core</artifactId>
++            <version>${nashorn.core.version}</version>
++            <optional>true</optional>
++        </dependency>
+         <!-- To be added for JDK15 and above
+         <dependency>
+             <groupId>org.graalvm.js</groupId>
+@@ -208,6 +214,44 @@
+                     <target>8</target>
+                 </configuration>
+             </plugin>
++            <!-- Ranger's plugin archives include this JAR but filter its dependencies. -->
++            <plugin>
++                <groupId>org.apache.maven.plugins</groupId>
++                <artifactId>maven-shade-plugin</artifactId>
++                <version>3.6.0</version>
++                <executions>
++                    <execution>
++                        <goals>
++                            <goal>shade</goal>
++                        </goals>
++                        <phase>package</phase>
++                        <configuration>
++                            <createDependencyReducedPom>false</createDependencyReducedPom>
++                            <artifactSet>
++                                <includes>
++                                    <include>org.openjdk.nashorn:nashorn-core</include>
++                                    <include>org.ow2.asm:*</include>
++                                </includes>
++                            </artifactSet>
++                            <filters>
++                                <filter>
++                                    <artifact>org.openjdk.nashorn:nashorn-core</artifact>
++                                    <excludes>
++                                        <!-- Only expose Nashorn through Ranger's filtered factory. -->
++                                        <exclude>META-INF/services/javax.script.ScriptEngineFactory</exclude>
++                                    </excludes>
++                                </filter>
++                            </filters>
++                            <relocations>
++                                <relocation>
++                                    <pattern>org.objectweb.asm</pattern>
++                                    <shadedPattern>org.apache.ranger.shaded.asm</shadedPattern>
++                                </relocation>
++                            </relocations>
++                        </configuration>
++                    </execution>
++                </executions>
++            </plugin>
+         </plugins>
+     </build>
+ </project>
+diff --git a/agents-common/src/main/java/org/apache/ranger/plugin/util/NashornScriptEngineCreator.java b/agents-common/src/main/java/org/apache/ranger/plugin/util/NashornScriptEngineCreator.java
+--- a/agents-common/src/main/java/org/apache/ranger/plugin/util/NashornScriptEngineCreator.java
++++ b/agents-common/src/main/java/org/apache/ranger/plugin/util/NashornScriptEngineCreator.java
+@@ -18,15 +18,15 @@
+  */
+
+ package org.apache.ranger.plugin.util;
+
++import org.openjdk.nashorn.api.scripting.ClassFilter;
++import org.openjdk.nashorn.api.scripting.NashornScriptEngineFactory;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+
+ import javax.script.ScriptEngine;
+-import jdk.nashorn.api.scripting.ClassFilter;
+-import jdk.nashorn.api.scripting.NashornScriptEngineFactory;
+
+ public class NashornScriptEngineCreator implements ScriptEngineCreator {
+     private static final Logger LOG = LoggerFactory.getLogger(NashornScriptEngineCreator.class);
+
+     private static final String[] SCRIPT_ENGINE_ARGS = new String[] { "--no-java", "--no-syntax-extensions" };
+diff --git a/plugin-nestedstructure/pom.xml b/plugin-nestedstructure/pom.xml
+--- a/plugin-nestedstructure/pom.xml
++++ b/plugin-nestedstructure/pom.xml
+@@ -34,7 +34,6 @@
+         <json.path.version>2.9.0</json.path.version>
+         <maven.compiler.source>8</maven.compiler.source>
+         <maven.compiler.target>8</maven.compiler.target>
+-        <nashhorn.core.version>15.4</nashhorn.core.version>
+     </properties>
+
+     <dependencies>
+@@ -72,7 +71,8 @@
+         <dependency>
+             <groupId>org.openjdk.nashorn</groupId>
+             <artifactId>nashorn-core</artifactId>
+-            <version>${nashhorn.core.version}</version>
++            <version>${nashorn.core.version}</version>
++            <scope>provided</scope>
+         </dependency>
+         <dependency>
+             <groupId>org.testng</groupId>
+diff --git a/plugin-nestedstructure/src/main/java/org/apache/ranger/authorization/nestedstructure/authorizer/RecordFilterJavaScript.java b/plugin-nestedstructure/src/main/java/org/apache/ranger/authorization/nestedstructure/authorizer/RecordFilterJavaScript.java
+--- a/plugin-nestedstructure/src/main/java/org/apache/ranger/authorization/nestedstructure/authorizer/RecordFilterJavaScript.java
++++ b/plugin-nestedstructure/src/main/java/org/apache/ranger/authorization/nestedstructure/authorizer/RecordFilterJavaScript.java
+@@ -19,10 +19,10 @@
+ */
+
+ package org.apache.ranger.authorization.nestedstructure.authorizer;
+
+-import jdk.nashorn.api.scripting.ClassFilter;
+-import jdk.nashorn.api.scripting.NashornScriptEngineFactory;
++import org.openjdk.nashorn.api.scripting.ClassFilter;
++import org.openjdk.nashorn.api.scripting.NashornScriptEngineFactory;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+
+ import javax.script.Bindings;

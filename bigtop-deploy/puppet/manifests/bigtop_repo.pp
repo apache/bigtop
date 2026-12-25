@@ -63,6 +63,32 @@ class bigtop_repo {
       include stdlib
       include apt
       $baseurls_array = any2array(hiera("bigtop::bigtop_repo_uri", $default_repo))
+      $uses_apt_keyring = $operatingsystem == 'Ubuntu' and versioncmp($operatingsystemmajrelease, '26.04') >= 0
+
+      if $uses_apt_keyring {
+        # APT 3 removed apt-key. Scope trust (or the explicit test override) to Bigtop sources.
+        apt::conf { 'disable_keys':
+          ensure        => absent,
+          notify_update => false,
+        }
+
+        if $bigtop_repo_gpg_check {
+          apt::keyring { 'bigtop.asc':
+            source => hiera('bigtop::bigtop_repo_apt_key_source'),
+          }
+          Apt::Keyring['bigtop.asc'] -> Apt::Source<||>
+          $source_options = { keyring => '/etc/apt/keyrings/bigtop.asc', notify_update => false }
+        } else {
+          $source_options = { allow_unsigned => true, notify_update => false }
+        }
+
+        exec { 'bigtop-apt-update':
+          command => '/usr/bin/apt-get update -o APT::Update::Error-Mode=any',
+        }
+        Apt::Conf['disable_keys'] -> Apt::Source<||> -> Exec['bigtop-apt-update'] -> Package<||>
+      } else {
+        $source_options = {}
+      }
 
       each($baseurls_array) |$count, $baseurl| {
         notify { "Baseurl: $baseurl": }
@@ -74,6 +100,7 @@ class bigtop_repo {
           # BIGTOP-2796. Give Bigtop repo higher priority to solve zookeeper package conflict probem on Ubuntu
           pin      => "900",
           ensure   => present,
+          *        => $source_options,
         }
       }
 
@@ -85,7 +112,7 @@ class bigtop_repo {
         }
       }
 
-      if ($bigtop_repo_gpg_check) {
+      if $bigtop_repo_gpg_check and !$uses_apt_keyring {
         apt::conf { "remove_disable_keys":
           content => "APT::Get::AllowUnauthenticated 1;\nAcquire::AllowInsecureRepositories \"true\";\nAPT::AllowInsecureRepositories \"true\";",
           ensure  => absent
@@ -101,7 +128,7 @@ class bigtop_repo {
             source => "https://packages.adoptium.net/artifactory/api/gpg/key/public",
           }
         }
-      } else {
+      } elsif !$uses_apt_keyring {
         apt::conf { "disable_keys":
           content => "APT::Get::AllowUnauthenticated 1;\nAcquire::AllowInsecureRepositories \"true\";\nAPT::AllowInsecureRepositories \"true\";",
           ensure  => present
@@ -116,7 +143,7 @@ class bigtop_repo {
           command => '/usr/bin/apt-get update --allow-releaseinfo-change'
         }
         Apt::Conf<||> -> Apt::Key<||> -> Exec['bigtop-apt-update'] -> Apt::Source<||> -> Package<||>
-      } else {
+      } elsif !$uses_apt_keyring {
         Apt::Conf<||> -> Apt::Key<||> -> Apt::Source<||> -> Package<||>
       }
     }

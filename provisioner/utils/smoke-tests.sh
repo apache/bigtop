@@ -49,7 +49,7 @@ export LIVY_HOME=${LIVY_HOME:-/usr/lib/livy}
 export RANGER_URL=${RANGER_URL:-http://localhost:6080}
 export SPARK_HOME=${SPARK_HOME:-/usr/lib/spark}
 export TEZ_HOME=${TEZ_HOME:-/usr/lib/tez}
-export WEBHDFS_URL=${WEBHDFS_URL:-$(hostname):50070/webhdfs/v1}
+export WEBHDFS_URL="${WEBHDFS_URL:-http://$(hdfs getconf -confKey dfs.namenode.http-address)/webhdfs/v1}"
 export ZEPPELIN_HOME=${ZEPPELIN_HOME:-/usr/lib/zeppelin}
 export ZOOKEEPER_HOME=${ZOOKEEPER_HOME:-/usr/lib/zookeeper}
 

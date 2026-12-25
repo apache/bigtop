@@ -1,0 +1,66 @@
+Description: Use Hive's Hadoop classes instead of ORC's shaded Hadoop API
+ On JDK 17, ORC 1.8.5 pulls hadoop-client-api 3.3.5 through orc-shims.
+ Its copy of Path references the relocated Avro Stringable annotation
+ from hadoop-client-runtime. Hive already depends on hadoop-common.
+ Exclude the duplicate API from both ORC entry points and the separate
+ standalone metastore modules.
+Forwarded: no
+
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -639,6 +639,10 @@
+         <artifactId>orc-core</artifactId>
+         <version>${orc.version}</version>
+         <exclusions>
++          <exclusion>
++            <groupId>org.apache.hadoop</groupId>
++            <artifactId>hadoop-client-api</artifactId>
++          </exclusion>
+           <exclusion>
+             <groupId>org.apache.hadoop</groupId>
+             <artifactId>hadoop-common</artifactId>
+diff --git a/ql/pom.xml b/ql/pom.xml
+--- a/ql/pom.xml
++++ b/ql/pom.xml
+@@ -363,6 +363,12 @@
+       <groupId>org.apache.orc</groupId>
+       <artifactId>orc-tools</artifactId>
+       <version>${orc.version}</version>
++      <exclusions>
++        <exclusion>
++          <groupId>org.apache.hadoop</groupId>
++          <artifactId>hadoop-client-api</artifactId>
++        </exclusion>
++      </exclusions>
+     </dependency>
+     <dependency>
+       <groupId>org.apache.ivy</groupId>
+diff --git a/standalone-metastore/metastore-common/pom.xml b/standalone-metastore/metastore-common/pom.xml
+--- a/standalone-metastore/metastore-common/pom.xml
++++ b/standalone-metastore/metastore-common/pom.xml
+@@ -54,6 +54,10 @@
+       <groupId>org.apache.orc</groupId>
+       <artifactId>orc-core</artifactId>
+       <exclusions>
++        <exclusion>
++          <groupId>org.apache.hadoop</groupId>
++          <artifactId>hadoop-client-api</artifactId>
++        </exclusion>
+         <exclusion>
+           <groupId>org.apache.hadoop</groupId>
+           <artifactId>hadoop-common</artifactId>
+diff --git a/standalone-metastore/metastore-server/pom.xml b/standalone-metastore/metastore-server/pom.xml
+--- a/standalone-metastore/metastore-server/pom.xml
++++ b/standalone-metastore/metastore-server/pom.xml
+@@ -46,6 +46,10 @@
+       <groupId>org.apache.orc</groupId>
+       <artifactId>orc-core</artifactId>
+       <exclusions>
++        <exclusion>
++          <groupId>org.apache.hadoop</groupId>
++          <artifactId>hadoop-client-api</artifactId>
++        </exclusion>
+         <exclusion>
+           <groupId>org.apache.hadoop</groupId>
+           <artifactId>hadoop-common</artifactId>

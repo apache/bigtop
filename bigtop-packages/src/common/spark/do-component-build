@@ -18,11 +18,26 @@ set -ex
 
 . `dirname $0`/bigtop.bom
 
+# Hadoop 3.5 requires Java 17. Spark also uses java.version for its bytecode check.
+BIGTOP_PREFERRED_JAVA_VERSION=${BIGTOP_PREFERRED_JAVA_VERSION:-17}
+export JAVA_HOME="/usr/lib/jvm/java-${BIGTOP_PREFERRED_JAVA_VERSION}"
+export PATH="$JAVA_HOME/bin:$PATH"
+
+# SparkR vignette rendering fails in Ubuntu 26.04 build containers. Keep the
+# R package, but omit its vignette generation and manual checks on this OS.
+if [ -r /etc/os-release ]; then
+  . /etc/os-release
+  if [[ "${ID:-}" == "ubuntu" && "${VERSION_ID:-}" == "26.04" ]]; then
+    export NO_MANUAL=1
+  fi
+fi
+
+# Use Spark's Kafka version because Kafka 4.x has no Scala 2.12 artifacts.
 BUILD_OPTS="-Divy.home=${HOME}/.ivy2 -Dsbt.ivy.home=${HOME}/.ivy2 -Duser.home=${HOME} \
             -Drepo.maven.org=$IVY_MIRROR_PROP \
             -Dreactor.repo=file://${HOME}/.m2/repository \
+            -Djava.version=$BIGTOP_PREFERRED_JAVA_VERSION \
             -Dhadoop.version=$HADOOP_VERSION \
-            -Dkafka.version=$KAFKA_VERSION \
             -Dzookeeper.version=$ZOOKEEPER_VERSION \
             -Dyarn.version=$HADOOP_VERSION \
             -Pyarn -Phadoop-3 \

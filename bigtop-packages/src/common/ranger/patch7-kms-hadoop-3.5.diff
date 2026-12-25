@@ -1,0 +1,26 @@
+Description: Adapt Ranger KMS queue initialization to Hadoop 3.5
+ ValueQueue.initializeQueuesForKeys now throws IOException directly.
+ Keep the ExecutionException handling for getNext, which still needs it.
+Origin: adapted from https://github.com/apache/hadoop/blob/rel/release-3.5.0/hadoop-common-project/hadoop-kms/src/main/java/org/apache/hadoop/crypto/key/kms/server/EagerKeyGeneratorKeyProviderCryptoExtension.java#L106-L109
+Forwarded: no
+
+diff --git a/kms/src/main/java/org/apache/hadoop/crypto/key/kms/server/EagerKeyGeneratorKeyProviderCryptoExtension.java b/kms/src/main/java/org/apache/hadoop/crypto/key/kms/server/EagerKeyGeneratorKeyProviderCryptoExtension.java
+--- a/kms/src/main/java/org/apache/hadoop/crypto/key/kms/server/EagerKeyGeneratorKeyProviderCryptoExtension.java
++++ b/kms/src/main/java/org/apache/hadoop/crypto/key/kms/server/EagerKeyGeneratorKeyProviderCryptoExtension.java
+@@ -104,14 +104,9 @@
+     }
+
+     @Override
+-    public void warmUpEncryptedKeys(String... keyNames) throws
+-                                                        IOException {
+-      try {
+-        encKeyVersionQueue.initializeQueuesForKeys(keyNames);
+-      } catch (ExecutionException e) {
+-        throw new IOException(e);
+-      }
++    public void warmUpEncryptedKeys(String... keyNames) throws IOException {
++      encKeyVersionQueue.initializeQueuesForKeys(keyNames);
+     }
+
+     @Override
+     public void drain(String keyName) {
