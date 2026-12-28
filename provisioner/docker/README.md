@@ -17,34 +17,6 @@
 
 # BigTop Docker provisioner
 
-## Ubuntu 26.04
-
-`config_ubuntu-26.04.yaml` uses the APT repository built in the checkout at
-`output/apt` and the `bigtop/puppet:trunk-ubuntu-26.04` image. Build that image
-from this checkout with `./gradlew -POS=ubuntu-26.04 bigtop-puppet`, and generate
-the repository with `./gradlew apt` in the Ubuntu 26.04 build environment after
-building the packages. For a signed repository, set `repo_apt_key_source` in the YAML to
-the armored public key's HTTPS URL or its absolute path inside the container. For
-example, a key exported to `output/apt/repo-key.asc` can be referenced as
-`/bigtop-home/output/apt/repo-key.asc`. The default is the Apache Bigtop APT key.
-
-For an unsigned local development build, run the following from this directory.
-The signature override applies to the Bigtop source for this cluster.
-
-```bash
-./docker-hadoop.sh --docker-compose-plugin -C config_ubuntu-26.04.yaml \
-  --repo file:///bigtop-home/output/apt --disable-gpg-check --create 3 --smoke-tests
-```
-
-Airflow 2.11.0 requires a Python version older than Ubuntu 26.04's Python 3.14.
-When building the packages for 26.04, use `./gradlew pkgs -x airflow-pkg` in
-the Ubuntu 26.04 build image.
-
-To check smoke-test exit-status propagation without Docker, run
-`python3 provisioner/docker/tests/test_smoke_test_status.py` from the checkout
-root. This uses test doubles for Docker, Gradle and HDFS setup; native smoke
-tests still require a provisioned cluster.
-
 ## Overview
 
 The Docker Compose definition and wrapper script that creates Bigtop virtual Hadoop cluster on top of Docker containers for you, by pulling from existing publishing bigtop repositories.
