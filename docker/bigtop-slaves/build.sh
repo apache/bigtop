@@ -106,6 +106,5 @@ if [ "$OS" = "openeuler" ];then
   sed -i "s|\"include bigtop_toolchain::installer\"|\"include bigtop_toolchain::installer\" --modulepath=/etc/puppet/modules/|g" Dockerfile
 fi
 
-sh ../build-image.sh ${NETWORK} --rm --build-arg OMP_THREAD_LIMIT \
-    -t "bigtop/slaves:${PREFIX}-${OS}-${VERSION}" -f Dockerfile ../..
+docker build ${NETWORK} --rm --no-cache -t bigtop/slaves:${PREFIX}-${OS}-${VERSION} -f Dockerfile ../..
 rm -f Dockerfile
