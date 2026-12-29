@@ -22,12 +22,13 @@
 #   . /usr/lib/bigtop-utils/bigtop-detect-javahome --java-version=17
 #   BIGTOP_JAVA_MAJOR=17 . /usr/lib/bigtop-utils/bigtop-detect-javahome
 #   export BIGTOP_JAVA_MAJOR=17 in /etc/default/bigtop-utils
+#   . /usr/lib/bigtop-utils/bigtop-detect-javahome --default-java-version=17
 #
 # If no version is chosen, Java 8 is preferred.
 # If a version is chosen but no JDK of the version is found (and JAVA_HOME is not set),
 # this script prints an error and exits with status 1, terminating the caller.
 # Note that when this script is sourced without arguments, "$@" is the arguments of the caller.
-# Thus only the exact form --java-version=<version> is looked at, and "$@" is never modified.
+# Only the two version options above are recognized, and "$@" is never modified.
 
 # Override JAVA_HOME in the file below if you want to disable
 # automatic JAVA_HOME detection
@@ -40,6 +41,7 @@ BIGTOP_DEFAULTS_DIR=${BIGTOP_DEFAULTS_DIR-/etc/default}
 for _bigtop_arg in "$@"; do
   case "${_bigtop_arg}" in
     --java-version=*) BIGTOP_JAVA_MAJOR="${_bigtop_arg#--java-version=}" ;;
+    --default-java-version=*) BIGTOP_JAVA_MAJOR="${BIGTOP_JAVA_MAJOR:-${_bigtop_arg#--default-java-version=}}" ;;
   esac
 done
 unset _bigtop_arg _bigtop_java_major

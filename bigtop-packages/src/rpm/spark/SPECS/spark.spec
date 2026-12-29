@@ -64,7 +64,7 @@ Source7: spark-history-server.svc
 Source8: spark-thriftserver.svc
 Source9: bigtop.bom
 #BIGTOP_PATCH_FILES
-Requires: bigtop-utils >= 0.7, %{hadoop_pkg_name}-client, %{hadoop_pkg_name}-yarn
+Requires: bigtop-utils >= 3.7.0, %{hadoop_pkg_name}-client, %{hadoop_pkg_name}-yarn
 Requires(preun): /sbin/service
 
 %global initd_dir %{_sysconfdir}/init.d

@@ -166,7 +166,7 @@ for wrap in bin/spark-class bin/spark-shell bin/spark-sql bin/spark-submit bin/f
 #!/bin/bash
 
 # Autodetect JAVA_HOME if not defined
-. /usr/lib/bigtop-utils/bigtop-detect-javahome
+. /usr/lib/bigtop-utils/bigtop-detect-javahome --default-java-version=17
 
 exec $LIB_DIR/$wrap "\$@"
 EOF
@@ -180,7 +180,7 @@ cat > $PREFIX/$BIN_DIR/pyspark <<EOF
 #!/bin/bash
 
 # Autodetect JAVA_HOME if not defined
-. /usr/lib/bigtop-utils/bigtop-detect-javahome
+. /usr/lib/bigtop-utils/bigtop-detect-javahome --default-java-version=17
 
 exec $LIB_DIR/bin/pyspark "\$@"
 EOF
@@ -190,7 +190,7 @@ cat > $PREFIX/$BIN_DIR/spark-example <<EOF
 #!/bin/bash
 
 # Autodetect JAVA_HOME if not defined
-. /usr/lib/bigtop-utils/bigtop-detect-javahome
+. /usr/lib/bigtop-utils/bigtop-detect-javahome --default-java-version=17
 
 exec $LIB_DIR/bin/run-example "\$@"
 EOF
