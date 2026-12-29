@@ -1,0 +1,35 @@
+Description: Declare Hamcrest for HBase asyncfs and REST tests
+ Both modules use Hamcrest assertions in their tests without declaring
+ the dependency. Use the version managed by HBase's parent POM.
+Forwarded: no
+
+diff --git a/hbase-asyncfs/pom.xml b/hbase-asyncfs/pom.xml
+--- a/hbase-asyncfs/pom.xml
++++ b/hbase-asyncfs/pom.xml
+@@ -83,6 +83,11 @@
+       <artifactId>junit-jupiter-params</artifactId>
+       <scope>test</scope>
+     </dependency>
++    <dependency>
++      <groupId>org.hamcrest</groupId>
++      <artifactId>hamcrest-core</artifactId>
++      <scope>test</scope>
++    </dependency>
+     <dependency>
+       <groupId>org.bouncycastle</groupId>
+       <artifactId>bcprov-jdk18on</artifactId>
+diff --git a/hbase-rest/pom.xml b/hbase-rest/pom.xml
+--- a/hbase-rest/pom.xml
++++ b/hbase-rest/pom.xml
+@@ -214,6 +214,11 @@
+       <artifactId>junit-jupiter-params</artifactId>
+       <scope>test</scope>
+     </dependency>
++    <dependency>
++      <groupId>org.hamcrest</groupId>
++      <artifactId>hamcrest-core</artifactId>
++      <scope>test</scope>
++    </dependency>
+     <dependency>
+       <groupId>org.mockito</groupId>
+       <artifactId>mockito-core</artifactId>

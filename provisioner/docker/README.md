@@ -122,12 +122,20 @@ usage: docker-hadoop.sh [-C file ] args
 
 * There are several parameters can be configured in config.yaml:
 
-1) Modify memory limit for Docker containers
+1) Modify memory limit for Docker containers, not lower 8gb 
 
 ```
 docker:
-        memory_limit: "2g"
+        memory_limit: "10g"
 
+```
+
+smoke tests consumption example
+```bash
+CONTAINER ID   NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+fb9147e5e49c   20261211_163825_r15873-bigtop-1   151.57%   6.215GiB / 60GiB      10.36%    650MB / 1.31GB    29.5MB / 4.19GB   1113
+52a241a23768   20261211_163825_r15873-bigtop-3   0.19%     1.433GiB / 60GiB      2.39%     1.73GB / 411MB    12.5MB / 3.14GB   238
+8f9a4a01c687   20261211_163825_r15873-bigtop-2   0.19%     1.843GiB / 60GiB      3.07%     1.73GB / 945MB    7.97MB / 3.12GB   250
 ```
 
 2) Enable local repository

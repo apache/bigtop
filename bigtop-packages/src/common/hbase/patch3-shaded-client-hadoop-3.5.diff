@@ -1,0 +1,39 @@
+Description: Keep Hadoop 3.5 web dependencies out of the shaded HBase client
+ Hadoop Common now pulls in Jersey 2, Jakarta JSP and the JAXB runtime.
+ Exclude these dependencies and their transitive libraries only when
+ packaging the client that bundles Hadoop. The server still needs them.
+Forwarded: no
+
+diff --git a/hbase-shaded/hbase-shaded-client/pom.xml b/hbase-shaded/hbase-shaded-client/pom.xml
+--- a/hbase-shaded/hbase-shaded-client/pom.xml
++++ b/hbase-shaded/hbase-shaded-client/pom.xml
+@@ -32,6 +32,29 @@
+     <dependency>
+       <groupId>org.apache.hbase</groupId>
+       <artifactId>hbase-client</artifactId>
++      <!-- Hadoop 3.5 web server dependencies are not needed by the client. -->
++      <exclusions>
++        <exclusion>
++          <groupId>jakarta.servlet.jsp</groupId>
++          <artifactId>jakarta.servlet.jsp-api</artifactId>
++        </exclusion>
++        <exclusion>
++          <groupId>org.glassfish.jersey.core</groupId>
++          <artifactId>jersey-server</artifactId>
++        </exclusion>
++        <exclusion>
++          <groupId>org.glassfish.jersey.containers</groupId>
++          <artifactId>jersey-container-servlet</artifactId>
++        </exclusion>
++        <exclusion>
++          <groupId>org.glassfish.jersey.inject</groupId>
++          <artifactId>jersey-hk2</artifactId>
++        </exclusion>
++        <exclusion>
++          <groupId>org.glassfish.jaxb</groupId>
++          <artifactId>jaxb-runtime</artifactId>
++        </exclusion>
++      </exclusions>
+     </dependency>
+   </dependencies>
+   <build>

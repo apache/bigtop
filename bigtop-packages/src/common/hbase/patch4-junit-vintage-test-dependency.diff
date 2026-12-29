@@ -1,0 +1,21 @@
+Description: Provide JUnit 4 for HBase tests built with Hadoop 3.5
+ Several modules, including hbase-testing-util, still import org.junit
+ without declaring a dependency. Use the same managed Vintage engine as
+ hbase-common so tests do not depend on Hadoop pulling in JUnit 4.
+Forwarded: no
+
+diff --git a/hbase-build-configuration/pom.xml b/hbase-build-configuration/pom.xml
+--- a/hbase-build-configuration/pom.xml
++++ b/hbase-build-configuration/pom.xml
+@@ -39,6 +39,11 @@
+       <type>test-jar</type>
+       <scope>test</scope>
+     </dependency>
++    <dependency>
++      <groupId>org.junit.vintage</groupId>
++      <artifactId>junit-vintage-engine</artifactId>
++      <scope>test</scope>
++    </dependency>
+     <dependency>
+       <groupId>org.apache.yetus</groupId>
+       <artifactId>audience-annotations</artifactId>

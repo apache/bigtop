@@ -1,0 +1,18 @@
+Description: Link bad_datanode_test against the complete static HDFS client
+ Listing the component archives separately pulls in libproto.a twice and
+ leaves generated protobuf references unresolved with GCC 15 and LTO.
+ Use the same hdfspp_static target as the libhdfspp integration tests.
+Forwarded: no
+
+diff --git a/hadoop-hdfs-project/hadoop-hdfs-native-client/src/main/native/libhdfspp/tests/CMakeLists.txt b/hadoop-hdfs-project/hadoop-hdfs-native-client/src/main/native/libhdfspp/tests/CMakeLists.txt
+--- a/hadoop-hdfs-project/hadoop-hdfs-native-client/src/main/native/libhdfspp/tests/CMakeLists.txt
++++ b/hadoop-hdfs-project/hadoop-hdfs-native-client/src/main/native/libhdfspp/tests/CMakeLists.txt
+@@ -107,7 +107,7 @@
+ add_memcheck_test(rpc_engine rpc_engine_test)
+
+ add_executable(bad_datanode_test bad_datanode_test.cc)
+-target_link_libraries(bad_datanode_test rpc reader proto fs bindings_c rpc proto common reader connection ${PROTOBUF_LIBRARIES} ${protobuf_ABSL_USED_TARGETS} ${OPENSSL_LIBRARIES} ${SASL_LIBRARIES} gmock_main ${CMAKE_THREAD_LIBS_INIT})
++target_link_libraries(bad_datanode_test hdfspp_static gmock_main ${CMAKE_THREAD_LIBS_INIT})
+ add_memcheck_test(bad_datanode bad_datanode_test)
+
+ add_executable(node_exclusion_test node_exclusion_test.cc)

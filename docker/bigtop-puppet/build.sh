@@ -44,7 +44,7 @@ case "$ARCH" in
 esac
 
 ENV_PATH=""
-if [ ${OS} = "centos" -a ${VERSION} -ge 8 ]; then
+if [ "$OS" = "centos" ] && [ "$VERSION" -ge 8 ]; then
   ENV_PATH='ENV PATH /opt/puppetlabs/bin:$PATH'
 fi
 

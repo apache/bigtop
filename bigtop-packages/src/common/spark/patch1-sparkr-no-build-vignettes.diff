@@ -1,0 +1,20 @@
+Description: Honor NO_MANUAL when building the SparkR source package
+ Spark only checks NO_MANUAL when running R CMD check. On Ubuntu 26.04
+ the earlier R CMD build already tries to render sparkr-vignettes.Rmd.
+ Keep the package and its source files while skipping that rendering.
+Forwarded: no
+
+diff --git a/R/check-cran.sh b/R/check-cran.sh
+--- a/R/check-cran.sh
++++ b/R/check-cran.sh
+@@ -39,8 +39,8 @@
+ fi
+
+ if [ -d "$SPARK_JARS_DIR" ]; then
+-  # Build a zip file containing the source package with vignettes
+-  SPARK_HOME="${SPARK_HOME}" "$R_SCRIPT_PATH/R" CMD build "$FWDIR/pkg"
++  # R CMD build renders vignettes before R CMD check runs.
++  SPARK_HOME="${SPARK_HOME}" "$R_SCRIPT_PATH/R" CMD build ${NO_MANUAL:+--no-build-vignettes} "$FWDIR/pkg"
+
+   find pkg/vignettes/. -not -name '.' -not -name '*.Rmd' -not -name '*.md' -not -name '*.pdf' -not -name '*.html' -delete
+ else

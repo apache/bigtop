@@ -1,0 +1,31 @@
+Description: Declare the Jersey 1 client used by Hive replication
+ The Atlas and Ranger clients use the Jersey 1 API, which Hadoop 3.5
+ no longer brings in transitively. Use Hive's existing Jersey version
+ and remove the unused import of a Guice implementation class.
+Forwarded: no
+
+diff --git a/ql/pom.xml b/ql/pom.xml
+--- a/ql/pom.xml
++++ b/ql/pom.xml
+@@ -872,6 +872,11 @@
+       <groupId>org.codehaus.janino</groupId>
+       <artifactId>janino</artifactId>
+     </dependency>
++    <dependency>
++      <groupId>com.sun.jersey</groupId>
++      <artifactId>jersey-client</artifactId>
++      <version>${jersey.version}</version>
++    </dependency>
+     <dependency>
+       <groupId>com.sun.jersey.contribs</groupId>
+       <artifactId>jersey-multipart</artifactId>
+diff --git a/ql/src/java/org/apache/hadoop/hive/ql/plan/ReplTxnWork.java b/ql/src/java/org/apache/hadoop/hive/ql/plan/ReplTxnWork.java
+--- a/ql/src/java/org/apache/hadoop/hive/ql/plan/ReplTxnWork.java
++++ b/ql/src/java/org/apache/hadoop/hive/ql/plan/ReplTxnWork.java
+@@ -20,6 +20,5 @@
+ import java.io.Serializable;
+
+-import com.google.inject.internal.cglib.core.$MethodInfoTransformer;
+ import org.apache.hadoop.hive.metastore.api.ReplLastIdInfo;
+ import org.apache.hadoop.hive.metastore.api.TxnToWriteId;
+ import org.apache.hadoop.hive.metastore.api.WriteEventInfo;

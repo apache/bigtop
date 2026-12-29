@@ -19,6 +19,8 @@ BIGTOP_HOME=`cd $(dirname $0)/.. && pwd`
 usage() {
     echo "usage build.sh --prefix trunk|1.4.0|1.3.0|... --os debian-11|rockylinux-8|... --target hadoop|tez|..."
     echo "   [--nexus] [--preferred-java-version 8|11|17] [--mvn-cache-volume true|false] [--docker-run-option ...]"
+    echo "   --mvn-cache-volume true reuses Maven, Ivy and Gradle volumes for this OS."
+    echo "   false removes all three volumes. Omit the option to leave them unused and intact."
     exit 1 # unknown option
 }
 
@@ -95,25 +97,29 @@ if [ -n "${BIGTOP_PREFERRED_JAVA_VERSION}" ]; then
   DOCKER_RUN_OPTION="${DOCKER_RUN_OPTION} -e BIGTOP_PREFERRED_JAVA_VERSION=${BIGTOP_PREFERRED_JAVA_VERSION}"
 fi
 
-# Add / Delete named volume for maven cache
-MVN_CACHE_VOLUME_NAME="bigtop-mvn-cache-${OS}"
-if [ "${MVN_CACHE_VOLUME}" == "true" ]; then
-    # Create volume and change the ownership if the volume does not exsit
-    if [ -z "$(docker volume ls -q -f name=${MVN_CACHE_VOLUME_NAME})" ]; then
-        docker volume create $MVN_CACHE_VOLUME_NAME
-        docker run --rm \
-          -v ${MVN_CACHE_VOLUME_NAME}:/var/lib/jenkins/.m2 \
-          --name bigtop-mvn-cache-init $IMAGE_NAME \
-          chown -R jenkins:jenkins /var/lib/jenkins/.m2
-    fi
-    DOCKER_RUN_OPTION="${DOCKER_RUN_OPTION} -v ${MVN_CACHE_VOLUME_NAME}:/var/lib/jenkins/.m2"
-elif [ "${MVN_CACHE_VOLUME}" == "false" ]; then
-  docker volume rm --force $MVN_CACHE_VOLUME_NAME
+# Each entry maps a Docker volume to its cache directory.
+CACHE_VOLUMES=(
+    "bigtop-mvn-cache-$OS:/var/lib/jenkins/.m2"
+    "bigtop-ivy-cache-$OS:/var/lib/jenkins/.ivy2"
+    "bigtop-gradle-cache-$OS:/var/lib/jenkins/.gradle"
+)
+CACHE_MOUNTS=()
+if [[ $MVN_CACHE_VOLUME == true ]]; then
+    for mount in "${CACHE_VOLUMES[@]}"; do
+        CACHE_MOUNTS+=(-v "$mount")
+    done
+elif [[ $MVN_CACHE_VOLUME == false ]]; then
+    docker volume rm --force "${CACHE_VOLUMES[@]%%:*}" || exit 1
 fi
 
 # Start up build container
-CONTAINER_ID=`docker run -d $DOCKER_RUN_OPTION $NEXUS $IMAGE_NAME /sbin/init`
-trap "docker rm -f $CONTAINER_ID" EXIT
+CONTAINER_ID=$(docker run -d $DOCKER_RUN_OPTION "${CACHE_MOUNTS[@]}" $NEXUS "$IMAGE_NAME" /sbin/init)
+trap 'docker rm -f "$CONTAINER_ID"' EXIT
+
+# Docker creates missing volumes as root. Avoid walking populated caches on every build.
+if [[ $MVN_CACHE_VOLUME == true ]]; then
+    docker exec "$CONTAINER_ID" chown jenkins:jenkins "${CACHE_VOLUMES[@]#*:}" || exit 1
+fi
 
 # Copy bigtop repo into container
 docker cp $BIGTOP_HOME $CONTAINER_ID:/bigtop

@@ -18,6 +18,10 @@ set -ex
 
 . `dirname $0`/bigtop.bom
 
+# Hadoop 3.5.0 classes require JDK 17 or later during compilation.
+BIGTOP_PREFERRED_JAVA_VERSION=${BIGTOP_PREFERRED_JAVA_VERSION:-17}
+export JAVA_HOME="/usr/lib/jvm/java-${BIGTOP_PREFERRED_JAVA_VERSION}"
+export PATH="$JAVA_HOME/bin:$PATH"
 export MAVEN_OPTS="-Xmx1024m"
 
 MVN_ARGS="-Dhadoop.profile=3.0 "
@@ -26,7 +30,7 @@ MVN_ARGS+="-Dzookeeper.version=${ZOOKEEPER_VERSION} "
 MVN_ARGS+="-DskipTests "
 MVN_ARGS+="-Dcheckstyle.skip=true "
 
-if [ "${BIGTOP_JDK:=8}" == "8" ]; then
+if [ "${BIGTOP_PREFERRED_JAVA_VERSION}" == "8" ]; then
     MAVEN_ADDITIONAL="-Dadditionalparam=-Xdoclint:none"
 fi
 

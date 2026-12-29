@@ -16,9 +16,14 @@
 
 set -e
 
+# Hadoop 3.5.0 classes require JDK 17 or later during compilation.
+export JAVA_HOME="/usr/lib/jvm/java-${BIGTOP_PREFERRED_JAVA_VERSION:-17}"
+export PATH="$JAVA_HOME/bin:$PATH"
+
 . `dirname $0`/bigtop.bom
 
-
+# Keep Ranger's Kafka 3.x dependencies for Scala 2.12 compatibility.
+# Assembly 2.6 uses the legacy resolver for Hive's exact gRPC version range.
 mvn clean install \
         -DskipTests=true       \
         -Dcheckstyle.skip=true \
@@ -27,10 +32,10 @@ mvn clean install \
         -Drat.skip=true        \
         -Dspotbugs.skip=true   \
         -Denunciate.skip=true  \
+        -Dassembly.plugin.version=3.6.0 \
         -Dhadoop.version=${HADOOP_VERSION} \
         -Dhbase.version=${HBASE_VERSION}   \
         -Dhive.version=${HIVE_VERSION}     \
-        -Dkafka.version=${KAFKA_VERSION}   \
         -Dsolr.version=${SOLR_VERSION}     \
         -Dzookeeper.version=${ZOOKEEPER_VERSION} \
         "$@"

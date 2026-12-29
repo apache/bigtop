@@ -1,0 +1,37 @@
+Description: Use Maven's resolved artifacts for Hive resource bundles
+ The remote resources plugin inherited from Apache parent 23 uses a
+ legacy resolver that fails on grpc-core's exact range for grpc-api.
+ Hive and the standalone metastore have separate parent POMs. Override
+ the plugin in both so downstream Hive modules can consume the metastore.
+Forwarded: no
+
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -1500,6 +1500,11 @@
+           <artifactId>maven-checkstyle-plugin</artifactId>
+           <version>${maven.checkstyle.plugin.version}</version>
+         </plugin>
++        <plugin>
++          <groupId>org.apache.maven.plugins</groupId>
++          <artifactId>maven-remote-resources-plugin</artifactId>
++          <version>3.1.0</version>
++        </plugin>
+         <plugin>
+           <groupId>org.apache.rat</groupId>
+           <artifactId>apache-rat-plugin</artifactId>
+diff --git a/standalone-metastore/pom.xml b/standalone-metastore/pom.xml
+--- a/standalone-metastore/pom.xml
++++ b/standalone-metastore/pom.xml
+@@ -504,6 +504,11 @@
+           <groupId>org.apache.maven.plugins</groupId>
+           <artifactId>maven-assembly-plugin</artifactId>
+         </plugin>
++        <plugin>
++          <groupId>org.apache.maven.plugins</groupId>
++          <artifactId>maven-remote-resources-plugin</artifactId>
++          <version>3.1.0</version>
++        </plugin>
+         <plugin>
+           <groupId>org.codehaus.mojo</groupId>
+           <artifactId>versions-maven-plugin</artifactId>

@@ -18,6 +18,13 @@ set -ex
 
 . `dirname ${0}`/bigtop.bom
 
+# GCC 15 defaults to C23, whose const-preserving strchr macro is incompatible
+# with the mutable command parsing in ZooKeeper 3.8's C client.
+zookeeper_gcc_version=$(gcc -dumpversion)
+if [[ "${zookeeper_gcc_version%%.*}" -ge 15 ]]; then
+  export CFLAGS="${CFLAGS:--g -O2 -D_GNU_SOURCE} -std=gnu17"
+fi
+
 mvn clean install -DskipTests -Pfull-build
 (cd zookeeper-contrib/zookeeper-contrib-rest ; mvn dependency:copy-dependencies)
 
