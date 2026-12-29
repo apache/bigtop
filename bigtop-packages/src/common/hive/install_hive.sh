@@ -188,7 +188,7 @@ sed -i -e "s|@VERSION@|${HIVE_VERSION}|" $PREFIX/$ETC_HIVE/conf.dist/hive-site.x
 ln -s $NP_ETC_HIVE/conf $PREFIX/$HIVE_DIR/conf
 
 install -d -m 0755 $PREFIX/$MAN_DIR
-gzip -c hive.1 > $PREFIX/$MAN_DIR/hive.1.gz
+gzip -nc hive.1 > $PREFIX/$MAN_DIR/hive.1.gz
 
 # Docs
 install -d -m 0755 $PREFIX/$DOC_DIR
@@ -261,7 +261,7 @@ mv $PREFIX/$HCATALOG_DIR/share/doc/hcatalog/* $PREFIX/$DOC_DIR
 # Might as delete the directory since it's empty now
 rm -rf $PREFIX/$HCATALOG_DIR/share/doc
 install -d -m 0755 $PREFIX/$MAN_DIR
-gzip -c hive-hcatalog.1 > $PREFIX/$MAN_DIR/hive-hcatalog.1.gz
+gzip -nc hive-hcatalog.1 > $PREFIX/$MAN_DIR/hive-hcatalog.1.gz
 
 # Provide the runtime dirs
 install -d -m 0755 $PREFIX/$VAR_HIVE_DIR
