@@ -79,6 +79,34 @@ class TestBigtopDetectJavaHome {
   }
 
   @Test
+  void testComponentDefaultAndExplicitOverrides() {
+    File root = File.createTempDir()
+    try {
+      def java8 = new File(root, "usr/lib/jvm/java-1.8.0-openjdk")
+      def java17 = new File(root, "usr/lib/jvm/java-17-openjdk")
+      [java8, java17].each { home ->
+        new File(home, "bin").mkdirs()
+        new File(home, "bin/java").createNewFile()
+      }
+      String env = "export BIGTOP_JAVA_SEARCH_ROOT=${root.absolutePath} BIGTOP_DEFAULTS_DIR=${root.absolutePath}"
+      String fallback = "--default-java-version=17"
+      source(env, "")
+      assertEquals(java8.absolutePath, sh.getOut().last())
+      source(env, fallback)
+      assertEquals(java17.absolutePath, sh.getOut().last())
+      source("${env}; export BIGTOP_JAVA_MAJOR=8", fallback)
+      assertEquals(java8.absolutePath, sh.getOut().last())
+      new File(root, "bigtop-utils").text = "export BIGTOP_JAVA_MAJOR=8\n"
+      source(env, fallback)
+      assertEquals(java8.absolutePath, sh.getOut().last())
+      source("${env}; export JAVA_HOME=/custom/jdk", fallback)
+      assertEquals("/custom/jdk", sh.getOut().last())
+    } finally {
+      root.deleteDir()
+    }
+  }
+
+  @Test
   void testMissingVersionByArgument() {
     source(NO_DEFAULTS, "--java-version=${MISSING_VERSION}")
     assertBailedOut()

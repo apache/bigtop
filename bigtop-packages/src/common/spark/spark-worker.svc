@@ -15,6 +15,7 @@
 
 TYPE="worker"
 DAEMON="spark-${TYPE}"
+DEFAULT_JAVA_MAJOR=17
 DESC="Spark ${TYPE}"
 EXEC_PATH="/usr/lib/spark/bin/spark-class"
 SVC_USER="spark"
