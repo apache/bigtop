@@ -66,7 +66,7 @@ pipeline {
     parameters {
         string(name: 'BRANCH', defaultValue: 'build-perfomance', trim: true)
         booleanParam(name: 'ALL_IF_NONE', defaultValue: true,
-                     description: 'Отметьте одну или несколько ОС ниже. Если ничего не выбрано, собрать все актуальные ОС из provisioner/docker.')
+                     description: 'Select one or more OS versions below. If none are selected, build images for all OS versions configured in provisioner/docker.')
         booleanParam(name: 'OS_UBUNTU_26_04', defaultValue: false, description: 'Ubuntu 26.04')
         booleanParam(name: 'OS_UBUNTU_24_04', defaultValue: false, description: 'Ubuntu 24.04')
         booleanParam(name: 'OS_DEBIAN_12', defaultValue: false, description: 'Debian 12')
@@ -104,7 +104,7 @@ pipeline {
                         }
                     }
                     if (!selected && params.ALL_IF_NONE == false) {
-                        error 'Выберите хотя бы одну ОС или включите ALL_IF_NONE.'
+                        error 'Select at least one OS version or enable ALL_IF_NONE.'
                     }
                     env.SELECTED_OS = selected ? selected.join(',') : 'ALL'
                     env.IMAGE_PREFIX = params.PREFIX?.trim() ?: 'trunk'
