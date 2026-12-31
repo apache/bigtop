@@ -15,4 +15,8 @@
 # limitations under the License.
 
 . /etc/profile.d/bigtop.sh
+# Serialize wrapper installation across containers sharing the Gradle volume.
+if [ -n "$HOME" ] && [ -d "$HOME/.gradle" ]; then
+    flock "$HOME/.gradle/bigtop-wrapper.lock" ./gradlew --version >/dev/null || exit $?
+fi
 exec ./gradlew "$@"
