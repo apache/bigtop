@@ -1,0 +1,37 @@
+Description: Exclude Storm UI middleware from the Ranger authorization plugins
+ Storm 1.2.4 pulls ring-cors from Clojars. Neither Ranger plugin uses it,
+ and the Storm plugin assembly does not ship it.
+Forwarded: no
+
+diff --git a/ranger-storm-plugin-shim/pom.xml b/ranger-storm-plugin-shim/pom.xml
+--- a/ranger-storm-plugin-shim/pom.xml
++++ b/ranger-storm-plugin-shim/pom.xml
+@@ -58,8 +58,12 @@
+                 <exclusion>
+                     <groupId>org.slf4j</groupId>
+                     <artifactId>*</artifactId>
+                 </exclusion>
++                <exclusion>
++                    <groupId>ring-cors</groupId>
++                    <artifactId>ring-cors</artifactId>
++                </exclusion>
+             </exclusions>
+         </dependency>
+     </dependencies>
+ </project>
+diff --git a/storm-agent/pom.xml b/storm-agent/pom.xml
+--- a/storm-agent/pom.xml
++++ b/storm-agent/pom.xml
+@@ -104,8 +104,12 @@
+                 <exclusion>
+                     <groupId>org.slf4j</groupId>
+                     <artifactId>*</artifactId>
+                 </exclusion>
++                <exclusion>
++                    <groupId>ring-cors</groupId>
++                    <artifactId>ring-cors</artifactId>
++                </exclusion>
+             </exclusions>
+         </dependency>
+         <dependency>
+             <groupId>org.slf4j</groupId>
