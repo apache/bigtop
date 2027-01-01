@@ -44,9 +44,7 @@ if [ $HOSTTYPE = "powerpc64le" ] ; then
 
   sed -i "s|<nodeVersion>v10.11.0</nodeVersion>|<nodeVersion>v12.22.1</nodeVersion>|" webui/pom.xml
   sed -i "s|<npmVersion>6.4.1</npmVersion>|<npmVersion>6.14.7</npmVersion>|" webui/pom.xml
-  mvn clean install -DskipTests -Pjava11 -Dfindbugs.skip=true \
-    -Dhadoop.version=${HADOOP_VERSION} -Dgrpc.version=1.28.0 -Dmaven.buildNumber.revisionOnScmFailure=v${ALLUXIO_VERSION} -Phadoop-3 -Pyarn "$@"
-
+  set -- -Dgrpc.version=1.28.0 "$@"
 else
   #need to manually compile the libjnifuse*.so in openEuler and fedora.
   #The libjnifuse*.so files which alluxio need is not compiled by default, and uses the x86 ARCH version
@@ -54,8 +52,9 @@ else
   if [ "${OS}" = "openEuler" ] || [ "${OS}" = "fedora" ]; then
     sed -i "s|<activeByDefault>false</activeByDefault>|<activeByDefault>true</activeByDefault>|g" integration/jnifuse/native/pom.xml
   fi
-
-  mvn clean install -DskipTests -Pjava11 -Dfindbugs.skip=true \
-    -Dhadoop.version=${HADOOP_VERSION} -Dmaven.buildNumber.revisionOnScmFailure=v${ALLUXIO_VERSION} -Phadoop-3 -Pyarn "$@"
-
 fi
+
+# The release archive has no .git directory. Use the release tag for build metadata.
+mvn clean install -DskipTests -Pjava11 -Dfindbugs.skip=true \
+  -Dhadoop.version=${HADOOP_VERSION} -Phadoop-3 -Dmaven.gitcommitid.skip=true \
+  -Dmaven.buildNumber.revisionOnScmFailure=v${ALLUXIO_VERSION} "$@"
