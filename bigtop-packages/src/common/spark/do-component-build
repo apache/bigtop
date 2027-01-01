@@ -50,7 +50,8 @@ BUILD_OPTS="-Divy.home=${HOME}/.ivy2 -Dsbt.ivy.home=${HOME}/.ivy2 -Duser.home=${
 # BIGTOP-3762
 export MAVEN_OPTS="${MAVEN_OPTS:--Xss64m -Xmx4g -XX:ReservedCodeCacheSize=1g}"
 
-./dev/make-distribution.sh --mvn mvn --r $BUILD_OPTS -DskipTests
+# Keep SparkR's local checks without querying the CRAN archive for a release submission.
+_R_CHECK_CRAN_INCOMING_REMOTE_=FALSE ./dev/make-distribution.sh --mvn mvn --r $BUILD_OPTS -DskipTests
 
 SPARK_SKIP_TESTS=$([ "$SPARK_RUN_TESTS" = "true" ] && echo false || echo true)
 
