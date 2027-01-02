@@ -14,7 +14,7 @@
 # limitations under the License.
 
 docker:
-        memory_limit: "4g"
+        memory_limit: "10g"
         image: "bigtop/puppet:trunk-fedora-40"
 
 repo: "http://repos.bigtop.apache.org/releases/3.6.0/fedora/40/$basearch"

@@ -201,6 +201,11 @@ __On all systems, Building Apache Bigtop requires certain set of tools__
   environment configured and cached. All currently supported OSes could be pulled
   from official Bigtop repository at https://hub.docker.com/r/bigtop/slaves/tags/
 
+  The `bigtop-puppet` and `bigtop-slaves` tasks reuse Docker layers locally.
+  Set `BIGTOP_DOCKER_NO_CACHE=true` to refresh them, or `false` to enable
+  caching in CI and Jenkins. The toolchain uses `nproc` inside the build
+  container. Set `OMP_THREAD_LIMIT=4` to cap parallelism at four jobs.
+
   To build a component (bigtop-groovy) for a particular OS (ubuntu-22.04) you can
   run the following from a clone of Bigtop workspace (assuming your system has
   Docker engine setup and working)

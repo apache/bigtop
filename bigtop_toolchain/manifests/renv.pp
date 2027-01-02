@@ -80,23 +80,31 @@ class bigtop_toolchain::renv {
 
     exec { "install_R":
       cwd => "/usr/src/$rdir",
-      command => "/usr/src/$rdir/configure --with-recommended-packages=yes --without-x --with-cairo --with-libpng --with-libtiff --with-jpeglib --with-tcltk --with-blas --with-lapack --enable-R-shlib --prefix=/usr/local && /usr/bin/make && /usr/bin/make install && /sbin/ldconfig",
+      command => "/usr/src/$rdir/configure --with-recommended-packages=yes --without-x --with-cairo --with-libpng --with-libtiff --with-jpeglib --with-tcltk --with-blas --with-lapack --enable-R-shlib --prefix=/usr/local && /usr/bin/make -j\$(nproc || echo 1) && /usr/bin/make install && /sbin/ldconfig",
       creates => "/usr/local/bin/R",
       require => [Exec["download_R"], Package["cairo-devel"]],
+      before => Exec["install_r_packages"],
       timeout => 3000
     }
 
-    exec { "install_r_packages" :
-      cwd     => "/usr/local/bin",
-      command => '/usr/local/bin/R -e \'pkgs <- c("devtools", "evaluate", "rmarkdown", "knitr", "roxygen2", "testthat", "e1071"); install.packages(pkgs, repo="https://cran.r-project.org/"); for (pkg in pkgs[pkgs != "devtools"]) if (!library(pkg, character.only=TRUE, logical.return=TRUE)) q(save="no", status=1)\'',
-      require => [Exec["install_R"]],
-      timeout => 6000
-    }
+    $r_bindir = '/usr/local/bin'
   } else {
-    exec { "install_r_packages" :
-      cwd     => "/usr/bin",
-      command => '/usr/bin/R -e \'pkgs <- c("devtools", "evaluate", "rmarkdown", "knitr", "roxygen2", "testthat", "e1071"); install.packages(pkgs, repo="https://cran.r-project.org/"); for (pkg in pkgs[pkgs != "devtools"]) if (!library(pkg, character.only=TRUE, logical.return=TRUE)) q(save="no", status=1)\'',
-      timeout => 6000
+    $r_bindir = '/usr/bin'
+  }
+
+  # Parallelize independent packages, leaving each package's own make settings alone.
+  $install_packages = @(R)
+    pkgs <- c("devtools", "evaluate", "rmarkdown", "knitr", "roxygen2", "testthat", "e1071")
+    jobs <- as.integer(system("nproc || echo 1", intern=TRUE))
+    install.packages(pkgs, repos="https://cran.r-project.org/", Ncpus=jobs)
+    for (pkg in pkgs[pkgs != "devtools"]) {
+      if (!library(pkg, character.only=TRUE, logical.return=TRUE)) q(save="no", status=1)
     }
+    |- R
+
+  exec { "install_r_packages":
+    cwd     => $r_bindir,
+    command => "${r_bindir}/R -e '${install_packages}'",
+    timeout => 6000
   }
 }
