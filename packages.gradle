@@ -35,6 +35,14 @@ final boolean buildDependencies = false || System.getProperty(DEPS_BUILD) == 'tr
 final String BOM = System.getProperty('bomfile') ?: "$rootDir/bigtop.bom"
 def final config  = new ConfigSlurper().parse(new URL("file:$BOM"))
 
+def archiveOverride = (project.findProperty('APACHE_ARCHIVE') ?: System.getenv('APACHE_ARCHIVE'))?.trim()
+if (archiveOverride) {
+  def uri = new URI(archiveOverride)
+  if (!(uri.scheme in ['http', 'https']) || !uri.host || uri.userInfo || uri.query || uri.fragment) {
+    throw new GradleException('APACHE_ARCHIVE must be an HTTP(S) base URL without credentials, query or fragment')
+  }
+}
+
 config.bigtop.builddir = projectDir.absolutePath + "/build"
 config.bigtop.outputdir = projectDir.absolutePath + "/output"
 config.bigtop.distdir = projectDir.absolutePath + "/dist"
@@ -821,6 +829,7 @@ def genTasks = { target, packaging ->
     println "Building $_prefix $_target_pkg on $_OS in Docker...\n"
 
     exec {
+      if (archiveOverride) environment 'APACHE_ARCHIVE', archiveOverride
       workingDir BASE_DIR
       commandLine command
     }
@@ -852,17 +861,22 @@ def genTasks = { target, packaging ->
     config.bigtop.components[target].tardir = config.bigtop.builddir + "/$target/tar/${target}-${config.bigtop.components[target].version.base}"
     config.bigtop.components[target].seedtar = config.bigtop.builddir + "/$target/tar/" + config.bigtop.components[target].tarball.destination
 
-    config.bigtop.components[target].downloadurl =
-        (!config.bigtop.components[target].url.isEmpty() &&
-            !config.bigtop.components[target].url.site.isEmpty() &&
-            !config.bigtop.components[target].tarball.source.isEmpty()) ?
-            config.bigtop.components[target].url.site + '/' + config.bigtop.components[target].tarball.source : null
-        if (!config.bigtop.components[target].tarball.destination.isEmpty())
-          config.bigtop.components[target].downloaddst = DL_DIR + '/' + config.bigtop.components[target].tarball.destination
-
-    // test that the download url will return http 200.  If it does not, use the ARCHIVE url instead of the MIRROR SITE url
-    if (!config.bigtop.components[target].url.isEmpty() && !ifExists(config.bigtop.components[target].downloadurl)) {
-      config.bigtop.components[target].downloadurl = config.bigtop.components[target].url.archive + '/' + config.bigtop.components[target].tarball.source
+    def component = config.bigtop.components[target]
+    component.downloadurl = null
+    if (component.tarball.destination) {
+      component.downloaddst = DL_DIR + '/' + component.tarball.destination
+    }
+    if (component.url && component.tarball.source) {
+      def archive = component.url.archive.toString()
+      def apacheBase = config.bigtop.apache.APACHE_ARCHIVE.toString() + '/'
+      if (archiveOverride && archive.startsWith(apacheBase)) {
+        // Skip the public mirror probe, including for -info and cached files.
+        component.downloadurl = new URI(archiveOverride + '/' + archive.substring(apacheBase.length()) +
+            '/' + component.tarball.source).normalize().toString()
+      } else {
+        def site = component.url.site ? component.url.site + '/' + component.tarball.source : null
+        component.downloadurl = ifExists(site) ? site : archive + '/' + component.tarball.source
+      }
     }
 
     config.bigtop.components[target].targetdl  = config.bigtop.components[target].builddir + '/.download'

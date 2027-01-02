@@ -196,7 +196,7 @@ lib_path() {
 }
 
 classpath() {
-  local dir=$(lib_path)
+  local dir="$1"
   local cp=$(ls -1 $dir/*.jar | tr '\n' ':')
   echo "$dir:$cp"
 }
@@ -207,14 +207,23 @@ function splitJvmOpts() {
 }
 
 main() {
-  if ! is_cached; then
-    download
+  # Bigtop images already contain the official binary distribution from Puppet.
+  # Keep custom URLs and other versions on the normal wrapper path.
+  local dir
+  if [[ "$distributionUrl" =~ ^https://services[.]gradle[.]org/distributions/gradle-([0-9.]+)-bin[.]zip$ ]] &&
+     [[ -r "/usr/local/gradle-${BASH_REMATCH[1]}/lib/gradle-launcher-${BASH_REMATCH[1]}.jar" ]]; then
+    dir="/usr/local/gradle-${BASH_REMATCH[1]}/lib"
+  else
+    if ! is_cached; then
+      download
+    fi
+    dir=$(lib_path)
   fi
 
   eval splitJvmOpts $DEFAULT_JVM_OPTS $JAVA_OPTS $GRADLE_OPTS
   JVM_OPTS[${#JVM_OPTS[*]}]="-Dorg.gradle.appname=$APP_BASE_NAME"
 
-  $JAVACMD "${JVM_OPTS[@]}" -cp $(classpath) org.gradle.launcher.GradleMain "$@"
+  $JAVACMD "${JVM_OPTS[@]}" -cp "$(classpath "$dir")" org.gradle.launcher.GradleMain "$@"
 }
 
 main "$@"
